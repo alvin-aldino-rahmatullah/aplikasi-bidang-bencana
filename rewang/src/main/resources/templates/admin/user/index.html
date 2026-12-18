@@ -9,6 +9,16 @@
         <header th:replace="~{fragments/base :: topbar}"></header>
 
         <main class="p-4">
+          <div
+            th:if="${success}"
+            class="alert alert-success"
+            th:text="${success}"
+          ></div>
+          <div
+            th:if="${error}"
+            class="alert alert-danger"
+            th:text="${error}"
+          ></div>
           <div class="d-flex justify-content-between align-items-start mb-3">
             <div>
               <h4 class="mb-1">Direktori pengguna</h4>
@@ -17,6 +27,15 @@
                 sesuai.
               </p>
             </div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-bs-toggle="modal"
+              data-bs-target="#modalUser"
+              data-mode="tambah"
+            >
+              + Tambah user
+            </button>
           </div>
 
           <form th:action="@{/admin/user}" method="get" class="row g-2 mb-3">
@@ -87,9 +106,31 @@
                       ></span>
                     </td>
                     <td>
-                      <a th:href="@{/admin/user/edit/{id}(id=${user.id})}"
-                        >Kelola &rarr;</a
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalUser"
+                        data-mode="edit"
+                        th:data-action="@{/admin/user/update/{id}(id=${user.id})}"
+                        th:data-nama="${user.nama}"
+                        th:data-email="${user.email}"
+                        th:data-role-id="${user.role.id}"
+                        th:data-active="${user.active}"
                       >
+                        Kelola
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalKonfirmasi"
+                        th:data-action="@{/admin/user/status/{id}(id=${user.id})}"
+                        th:data-nama="${user.nama}"
+                        th:data-aksi="${user.active} ? 'nonaktifkan' : 'aktifkan'"
+                        th:text="${user.active} ? 'Nonaktifkan' : 'Aktifkan'"
+                      ></button>
                     </td>
                   </tr>
                   <tr th:if="${page.empty}">
@@ -155,7 +196,164 @@
         </main>
       </div>
     </div>
+    <div
+      class="modal fade"
+      id="modalUser"
+      tabindex="-1"
+      aria-hidden="true"
+      th:data-buka="${bukaModal != null and bukaModal}"
+    >
+      <div class="modal-dialog">
+        <form
+          id="formUser"
+          th:object="${form}"
+          method="post"
+          class="modal-content"
+          th:action="${edit == true} ? @{/admin/user/update/{id}(id=${userId})} : @{/admin/user/simpan}"
+          th:data-action-tambah="@{/admin/user/simpan}"
+        >
+          <div class="modal-header">
+            <h5
+              class="modal-title"
+              th:text="${edit == true} ? 'Edit pengguna' : 'Tambah pengguna'"
+            ></h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
 
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Nama</label>
+              <input
+                type="text"
+                th:field="*{nama}"
+                class="form-control"
+                th:classappend="${#fields.hasErrors('nama')} ? 'is-invalid'"
+              />
+              <div class="invalid-feedback" th:errors="*{nama}"></div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input
+                type="email"
+                th:field="*{email}"
+                class="form-control"
+                th:readonly="${edit == true}"
+                th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+              />
+              <div class="invalid-feedback" th:errors="*{email}"></div>
+              <div
+                class="form-text hanya-edit"
+                th:classappend="${edit == true} ? '' : 'd-none'"
+              >
+                Email dipakai untuk login dan tidak bisa diubah.
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input
+                type="password"
+                th:field="*{password}"
+                class="form-control"
+                th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+              />
+              <div class="invalid-feedback" th:errors="*{password}"></div>
+              <div
+                class="form-text hanya-edit"
+                th:classappend="${edit == true} ? '' : 'd-none'"
+              >
+                Kosongkan jika tidak ingin mengganti password.
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Peran</label>
+              <select
+                th:field="*{roleId}"
+                class="form-select"
+                th:classappend="${#fields.hasErrors('roleId')} ? 'is-invalid'"
+              >
+                <option value="">Pilih peran</option>
+                <option
+                  th:each="r : ${daftarRole}"
+                  th:value="${r.id}"
+                  th:text="${r.namaRole}"
+                ></option>
+              </select>
+              <div class="invalid-feedback" th:errors="*{roleId}"></div>
+            </div>
+
+            <div class="form-check">
+              <input
+                type="checkbox"
+                th:field="*{active}"
+                class="form-check-input"
+                id="active"
+              />
+              <label class="form-check-label" for="active">Akun aktif</label>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Batal
+            </button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div
+      class="modal fade"
+      id="modalKonfirmasi"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <form
+          id="formKonfirmasi"
+          method="post"
+          th:action="@{/admin/user}"
+          class="modal-content"
+        >
+          <div class="modal-header">
+            <h5 class="modal-title" id="judulKonfirmasi">Konfirmasi</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-0" id="pesanKonfirmasi"></p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Batal
+            </button>
+            <button type="submit" id="tombolKonfirmasi" class="btn btn-danger">
+              Ya
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
     <th:block th:replace="~{fragments/base :: scripts}"></th:block>
+    <script th:src="@{/js/user-modal.js}"></script>
   </body>
 </html>
