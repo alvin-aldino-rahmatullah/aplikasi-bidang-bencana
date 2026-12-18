@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/base :: head('Kelola User')}"></head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{fragments/sidebar-admin :: sidebar('user')}"></aside>
+
+      <div class="content">
+        <header th:replace="~{fragments/base :: topbar}"></header>
+
+        <main class="p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <h4 class="mb-1">Direktori pengguna</h4>
+              <p class="text-muted mb-0">
+                Setiap pengguna terhubung dengan satu peran dan hak akses yang
+                sesuai.
+              </p>
+            </div>
+          </div>
+
+          <form th:action="@{/admin/user}" method="get" class="row g-2 mb-3">
+            <div class="col-md-6">
+              <input
+                type="text"
+                name="q"
+                th:value="${q}"
+                class="form-control"
+                placeholder="Cari nama atau email pengguna..."
+              />
+            </div>
+            <div class="col-md-3">
+              <select name="roleId" class="form-select">
+                <option value="">Semua peran</option>
+                <option
+                  th:each="r : ${daftarRole}"
+                  th:value="${r.id}"
+                  th:text="${r.namaRole}"
+                  th:selected="${roleId != null and roleId == r.id}"
+                ></option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select name="status" class="form-select">
+                <option value="">Semua status</option>
+                <option value="aktif" th:selected="${status == 'aktif'}">
+                  Aktif
+                </option>
+                <option value="nonaktif" th:selected="${status == 'nonaktif'}">
+                  Nonaktif
+                </option>
+              </select>
+            </div>
+            <div class="col-md-1 d-grid">
+              <button type="submit" class="btn btn-primary">Cari</button>
+            </div>
+          </form>
+
+          <div class="card">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Pengguna</th>
+                    <th>Email</th>
+                    <th>Peran</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="user : ${page.content}">
+                    <td>
+                      <div class="fw-semibold" th:text="${user.nama}"></div>
+                      <small
+                        class="text-muted"
+                        th:text="'USR-' + ${#numbers.formatInteger(user.id, 4, 'NONE')}"
+                      ></small>
+                    </td>
+                    <td th:text="${user.email}"></td>
+                    <td th:text="${user.role.namaRole}"></td>
+                    <td>
+                      <span
+                        class="badge"
+                        th:classappend="${user.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                        th:text="${user.active} ? 'Aktif' : 'Nonaktif'"
+                      ></span>
+                    </td>
+                    <td>
+                      <a th:href="@{/admin/user/edit/{id}(id=${user.id})}"
+                        >Kelola &rarr;</a
+                      >
+                    </td>
+                  </tr>
+                  <tr th:if="${page.empty}">
+                    <td colspan="5" class="text-center text-muted py-4">
+                      Tidak ada pengguna yang cocok.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              class="d-flex justify-content-between align-items-center p-3 border-top"
+            >
+              <small
+                class="text-muted"
+                th:if="${!page.empty}"
+                th:text="'Menampilkan ' + ${page.number * page.size + 1} + '-'
+                                    + ${page.number * page.size + page.numberOfElements}
+                                    + ' dari ' + ${page.totalElements} + ' pengguna'"
+              ></small>
+              <small class="text-muted" th:if="${page.empty}"
+                >Menampilkan 0 pengguna</small
+              >
+
+              <nav th:if="${page.totalPages > 1}">
+                <ul class="pagination pagination-sm mb-0">
+                  <li
+                    class="page-item"
+                    th:classappend="${!page.hasPrevious()} ? 'disabled'"
+                  >
+                    <a
+                      class="page-link"
+                      th:href="@{/admin/user(page=${page.number - 1}, q=${q}, roleId=${roleId}, status=${status})}"
+                      >Kembali</a
+                    >
+                  </li>
+                  <li
+                    class="page-item"
+                    th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                    th:classappend="${i == page.number} ? 'active'"
+                  >
+                    <a
+                      class="page-link"
+                      th:text="${i + 1}"
+                      th:href="@{/admin/user(page=${i}, q=${q}, roleId=${roleId}, status=${status})}"
+                    ></a>
+                  </li>
+                  <li
+                    class="page-item"
+                    th:classappend="${!page.hasNext()} ? 'disabled'"
+                  >
+                    <a
+                      class="page-link"
+                      th:href="@{/admin/user(page=${page.number + 1}, q=${q}, roleId=${roleId}, status=${status})}"
+                      >Berikutnya</a
+                    >
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <th:block th:replace="~{fragments/base :: scripts}"></th:block>
+  </body>
+</html>
