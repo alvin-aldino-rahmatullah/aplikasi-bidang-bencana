@@ -9,18 +9,20 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface UserRepository extends JpaRepository<User, Integer> {
-    Optional<User> findByEmail(String email);
+        Optional<User> findByEmail(String email);
 
-    @Query("""
-            SELECT u FROM User u
-            WHERE (:keyword IS NULL
-                   OR LOWER(u.nama)  LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')))
-              AND (:roleId IS NULL OR u.role.id = :roleId)
-              AND (:active IS NULL OR u.active = :active)
-            """)
-    Page<User> cari(@Param("keyword") String keyword,
-            @Param("roleId") Integer roleId,
-            @Param("active") Boolean active,
-            Pageable pageable);
+        @Query("""
+                        SELECT u FROM User u
+                        WHERE (:keyword IS NULL
+                               OR LOWER(u.nama)  LIKE LOWER(CONCAT('%', :keyword, '%'))
+                               OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')))
+                          AND (:roleId IS NULL OR u.role.id = :roleId)
+                          AND (:active IS NULL OR u.active = :active)
+                        """)
+        Page<User> cari(@Param("keyword") String keyword,
+                        @Param("roleId") Integer roleId,
+                        @Param("active") Boolean active,
+                        Pageable pageable);
+
+        boolean existsByEmail(String email);
 }
