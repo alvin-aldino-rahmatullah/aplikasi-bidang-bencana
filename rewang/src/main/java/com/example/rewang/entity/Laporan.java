@@ -35,20 +35,30 @@ public class Laporan {
     @JoinColumn(name = "bencana_id", nullable = false)
     private Bencana bencana;
 
-    @Column(name = "verified_by")
-    private Integer verifiedBy;
+    @ManyToOne
+    @JoinColumn(name = "verified_by")
+    private User verifiedBy;
 
     @Column(name = "judul", nullable = false, length = 200)
     private String judul;
 
-    @Column(name = "isi", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "isi", columnDefinition = "TEXT")
     private String isi;
 
-    @Column(name = "status", nullable = false)
+    @Column(name = "lokasi", length = 255)
+    private String lokasi;
+
+    @Column(name = "deskripsi", columnDefinition = "TEXT")
+    private String deskripsi;
+
+    @Column(name = "status", nullable = false, length = 30)
     private String status = STATUS_DRAFT;
 
     @Column(name = "verified_at")
     private LocalDateTime verifiedAt;
+
+    @Column(name = "waktu_kejadian")
+    private LocalDateTime waktuKejadian;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

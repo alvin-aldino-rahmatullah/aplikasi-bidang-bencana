@@ -2,18 +2,182 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('Dashboard Admin')}"></head>
 <body>
+<link rel="stylesheet" th:href="@{/css/dashboard.css}">
+
 <div class="layout">
     <aside th:replace="~{fragments/sidebar-admin :: sidebar('dashboard')}"></aside>
 
     <div class="content">
         <header th:replace="~{fragments/base :: topbar}"></header>
         <main class="p-4">
-            <h3>Dashboard Admin</h3>
-            <p>Selamat datang, admin.</p>
+
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h3 class="mb-1">Ringkasan</h3>
+                    <p class="text-muted mb-0">Pantau laporan, stok, dan penyaluran bantuan.</p>
+                </div>
+                <span class="badge text-bg-light border fw-normal fs-6" th:text="${tanggalPendek}">24 Nov 2026</span>
+            </div>
+
+            <div class="alert alert-primary" th:if="${d.menunggu() > 0 or d.kebutuhanMenunggu() > 0}">
+                <strong class="d-block">Perlu ditinjau</strong>
+                <span th:text="${d.menunggu()}">12</span> laporan menunggu verifikasi
+                &middot; <span th:text="${d.kebutuhanMenunggu()}">6</span> kebutuhan menunggu tinjauan.
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-xl-3">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="small text-muted">Total pengguna</div>
+                        <div class="fs-2 fw-semibold" th:text="${#numbers.formatInteger(d.totalPengguna(), 1, 'POINT')}">1.248</div>
+                        <div class="small text-success">+<span th:text="${d.penggunaBaru()}">24</span> pengguna baru 7 hari</div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="small text-muted">Stok barang tersedia</div>
+                        <div class="fs-2 fw-semibold" th:text="${#numbers.formatInteger(d.totalStok(), 1, 'POINT')}">5.320</div>
+                        <div class="small text-muted">
+                            <span th:text="${d.jenisBarang()}">24</span> jenis barang
+                            <span th:if="${d.stokMenipis() > 0}" class="text-danger">&middot; <span th:text="${d.stokMenipis()}">3</span> menipis</span>
+                        </div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="small text-muted">Bantuan tersalurkan</div>
+                        <div class="fs-2 fw-semibold" th:text="${#numbers.formatInteger(d.tersalurkan(), 1, 'POINT')}">3.210</div>
+                        <div class="small text-success" th:if="${d.perubahan() != null and d.perubahan() >= 0}">
+                            &uarr; <span th:text="${#numbers.formatDecimal(d.perubahan(), 1, 'POINT', 1, 'COMMA')}">15,2</span>% dari 30 hari sebelumnya</div>
+                        <div class="small text-danger" th:if="${d.perubahan() != null and d.perubahan() < 0}">
+                            &darr; <span th:text="${#numbers.formatDecimal(-d.perubahan(), 1, 'POINT', 1, 'COMMA')}">5,0</span>% dari 30 hari sebelumnya</div>
+                        <div class="small text-muted" th:if="${d.perubahan() == null}">belum ada pembanding periode lalu</div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="small text-muted">Laporan bencana</div>
+                        <div class="fs-2 fw-semibold" th:text="${#numbers.formatInteger(d.totalLaporan(), 1, 'POINT')}">248</div>
+                        <div class="small text-warning-emphasis"><span th:text="${d.menunggu()}">12</span> menunggu verifikasi</div>
+                    </div></div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-lg-8">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong>Statistik bantuan</strong>
+                                <div class="small text-muted">Penyaluran dan permintaan bantuan per pekan</div>
+                            </div>
+                            <select id="rentang" class="form-select form-select-sm w-auto" aria-label="Rentang waktu">
+                                <option value="30">30 hari</option>
+                                <option value="90" selected>90 hari</option>
+                                <option value="180">6 bulan</option>
+                            </select>
+                        </div>
+                        <div class="small text-muted mb-1">
+                            <span class="me-3"><i class="dash-dot a"></i>Bantuan disalurkan</span>
+                            <span><i class="dash-dot b"></i>Permintaan bantuan</span>
+                        </div>
+                        <div class="dash-chart">
+                            <canvas id="cBantuan" th:data-api="@{/api/statistik}"></canvas>
+                            <div class="dash-empty" id="kosong" hidden>Belum ada data pada rentang ini.</div>
+                        </div>
+                    </div></div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong>Sebaran bencana</strong>
+                                <div class="small text-muted"><span th:text="${d.kejadian()}">20</span> kejadian tercatat</div>
+                            </div>
+                            <a th:href="@{/admin/laporan}" class="small text-decoration-none">Lihat semua &rarr;</a>
+                        </div>
+                        <div class="dash-map" id="peta"></div>
+                        <ul id="sebaran-data" hidden>
+                            <li th:each="s : ${d.sebaran()}" th:attr="data-lokasi=${s.lokasi()},data-jumlah=${s.jumlah()}"></li>
+                        </ul>
+                        <div class="small text-muted mt-2" th:if="${!#lists.isEmpty(d.sebaran())}">
+                            <i class="dash-dot a"></i>
+                            <span th:text="${d.sebaran().get(0).lokasi()}">Jawa Barat</span> &middot;
+                            <span th:text="${d.sebaran().get(0).jumlah()}">12</span> kejadian
+                        </div>
+                    </div></div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-8">
+                    <div class="card h-100">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <strong>Pengajuan bantuan terbaru</strong>
+                            <a th:href="@{/admin/laporan}" class="small text-decoration-none">Lihat semua &rarr;</a>
+                        </div>
+                        <div class="card-body text-muted" th:if="${#lists.isEmpty(d.pengajuan())}">Belum ada pengajuan.</div>
+                        <div class="table-responsive" th:if="${!#lists.isEmpty(d.pengajuan())}">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>ID / Pelapor</th><th>Lokasi</th><th>Kebutuhan</th><th>Status</th><th>Aksi</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="p : ${d.pengajuan()}">
+                                    <td>
+                                        <div class="fw-semibold small" th:text="${p.kode()}">LPR-0247</div>
+                                        <div class="small text-muted" th:text="${p.pelapor()}">Siti Rahma</div>
+                                    </td>
+                                    <td th:text="${p.lokasi()}">Kab. Bandung</td>
+                                    <td th:text="${p.kebutuhan()}">Beras &bull; 500 kg</td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${p.kelas() == 'warn'} ? 'text-bg-warning' : (${p.kelas() == 'ok'} ? 'text-bg-success' : 'text-bg-secondary')"
+                                              th:text="${p.status()}">Menunggu</span>
+                                    </td>
+                                    <td><a href="#" class="small text-decoration-none" th:text="${p.tinjau()} ? 'Tinjau →' : 'Detail →'">Tinjau →</a></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-white">
+                            <strong>Aktivitas sistem</strong>
+                            <div class="small text-muted">Jejak pembaruan terakhir</div>
+                        </div>
+                        <div class="card-body text-muted" th:if="${#lists.isEmpty(d.aktivitas())}">Belum ada aktivitas.</div>
+                        <ul class="list-group list-group-flush" th:if="${!#lists.isEmpty(d.aktivitas())}">
+                            <li class="list-group-item d-flex gap-2" th:each="a : ${d.aktivitas()}">
+                                <span class="dash-ic" th:switch="${a.tipe()}">
+                                    <svg th:case="'feedback'" class="dash-svg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></svg>
+                                    <svg th:case="'stok'" class="dash-svg" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+                                    <svg th:case="*" class="dash-svg" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7V3z"/><path d="M14 3v4h4"/></svg>
+                                </span>
+                                <div>
+                                    <div class="small fw-semibold" th:text="${a.judul()}">Laporan LPR-0247 dikirim</div>
+                                    <div class="small text-muted" th:text="${a.detail()}">Siti Rahma · 5 menit lalu</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between small text-muted mt-4">
+                <span>REWANG &middot; Aplikasi Bantuan Bencana Alam</span>
+                <span>Diperbarui <span th:text="${tanggalPanjang}">24 November 2026</span></span>
+            </div>
         </main>
     </div>
 </div>
 
 <th:block th:replace="~{fragments/base :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
 </body>
 </html>
