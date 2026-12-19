@@ -1,128 +1,132 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Stok Barang</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-        }
+  <head th:replace="~{fragments/base :: head('Kelola Stok Barang')}"></head>
 
-        .container {
-            max-width: 1100px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-        }
+  <body>
+    <div class="layout">
+      <!-- Sidebar -->
+      <aside th:replace="~{fragments/sidebar-admin :: sidebar('barang')}"></aside>
 
-        h2 {
-            color: #333;
-        }
+      <div class="content">
+        <!-- Header -->
+        <header th:replace="~{fragments/base :: topbar}"></header>
 
-        .tambah {
-            display: inline-block;
-            background: #198754;
-            color: white;
-            padding: 10px 15px;
-            text-decoration: none;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
+        <main class="p-4">
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+          <!-- Pesan sukses dan error -->
+          <div
+            th:if="${success}"
+            class="alert alert-success"
+            th:text="${success}">
+          </div>
 
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
+          <div
+            th:if="${error}"
+            class="alert alert-danger"
+            th:text="${error}">
+          </div>
 
-        th {
-            background: #198754;
-            color: white;
-        }
+          <!-- Judul dan tombol tambah -->
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <h4 class="mb-1">Kelola Stok Barang</h4>
+              <p class="text-muted mb-0">
+                Daftar persediaan barang bantuan bencana.
+              </p>
+            </div>
 
-        .edit {
-            color: #0d6efd;
-        }
+            <a
+              th:href="@{/admin/barang/tambah}"
+              class="btn btn-primary">
+              + Tambah Barang
+            </a>
+          </div>
 
-        .hapus {
-            color: #dc3545;
-        }
+          <!-- Tabel stok barang -->
+          <div class="card">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
 
-        .pesan {
-            color: green;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
-<body>
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th>
+                    <th>Nama Barang</th>
+                    <th>Satuan</th>
+                    <th>Stok</th>
+                    <th>Stok Minimum</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
 
-<div class="container">
+                <tbody>
+                  <tr th:each="barang : ${daftarBarang}">
 
-    <h2>Kelola Stok Barang</h2>
-    <p>Daftar persediaan barang bantuan bencana.</p>
+                    <td th:text="${barang.id}"></td>
 
-    <p class="pesan" th:if="${success}"
-       th:text="${success}"></p>
+                    <td>
+                      <div
+                        class="fw-semibold"
+                        th:text="${barang.namaBarang}">
+                      </div>
+                    </td>
 
-    <a th:href="@{/admin/barang/tambah}" class="tambah">
-        + Tambah Barang
-    </a>
+                    <td th:text="${barang.satuan}"></td>
 
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nama Barang</th>
-                <th>Satuan</th>
-                <th>Stok</th>
-                <th>Stok Minimum</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
+                    <td>
+                      <span
+                        class="badge"
+                        th:classappend="${barang.stok <= barang.stokMinimum} ? 'text-bg-danger' : 'text-bg-success'"
+                        th:text="${barang.stok}">
+                      </span>
+                    </td>
 
-        <tbody>
-            <tr th:each="barang : ${daftarBarang}">
-                <td th:text="${barang.id}"></td>
-                <td th:text="${barang.namaBarang}"></td>
-                <td th:text="${barang.satuan}"></td>
-                <td th:text="${barang.stok}"></td>
-                <td th:text="${barang.stokMinimum}"></td>
-                <td>
-                    <a class="edit"
-                       th:href="@{/admin/barang/edit/{id}(id=${barang.id})}">
-                        Edit
-                    </a>
+                    <td th:text="${barang.stokMinimum}"></td>
 
-                    |
+                    <td>
+                      <div class="d-flex gap-2">
 
-                    <form th:action="@{/admin/barang/hapus/{id}(id=${barang.id})}"
-                          method="post" style="display:inline;">
-                        <button type="submit"
-                                onclick="return confirm('Yakin ingin menghapus barang ini?')">
+                        <a
+                          class="btn btn-sm btn-outline-primary"
+                          th:href="@{/admin/barang/edit/{id}(id=${barang.id})}">
+                          Edit
+                        </a>
+
+                        <form
+                          th:action="@{/admin/barang/hapus/{id}(id=${barang.id})}"
+                          method="post">
+
+                          <button
+                            type="submit"
+                            class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Yakin ingin menghapus barang ini?')">
                             Hapus
-                        </button>
-                    </form>
-                </td>
-            </tr>
+                          </button>
 
-            <tr th:if="${#lists.isEmpty(daftarBarang)}">
-                <td colspan="6">Belum ada data barang.</td>
-            </tr>
-        </tbody>
-    </table>
+                        </form>
 
-</div>
+                      </div>
+                    </td>
 
-</body>
+                  </tr>
+
+                  <tr th:if="${#lists.isEmpty(daftarBarang)}">
+                    <td colspan="6" class="text-center text-muted py-4">
+                      Belum ada data barang.
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <th:block th:replace="~{fragments/base :: scripts}"></th:block>
+
+  </body>
 </html>
