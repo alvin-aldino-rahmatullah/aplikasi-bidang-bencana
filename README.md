@@ -147,3 +147,38 @@ Fitur dan sistem masih dalam tahap pengembangan dan pengujian.
 ## 📜 License
 
 Project ini dibuat untuk keperluan pembelajaran dan pengembangan aplikasi.
+
+
+## Menjalankan project
+
+1. Jalankan XAMPP/MariaDB dan buat database `bantuan_bencana`.
+2. Import file SQL awal `database/bantuan_bencana.sql` (jika tersedia pada paket) atau dump database yang sudah diberikan.
+3. Jalankan script `database/patch_rewang.sql` setelah import untuk menyelaraskan kolom laporan dengan Entity Java.
+4. Sesuaikan username/password database pada `rewang/src/main/resources/application.properties`.
+5. Gunakan Java 21, lalu jalankan `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`).
+6. Buka `http://localhost:8080/`.
+
+## Role
+
+Aplikasi hanya menyediakan dua role: `admin` dan `petugas`. Tidak ada registrasi atau dashboard masyarakat. Login menggunakan email. Akun awal mengikuti data pada tabel `users` di database. Jika password awal tidak diketahui, reset `password_hash` menggunakan BCrypt dari aplikasi/alat pengembang sebelum login.
+
+## Catatan integrasi database
+
+Gunakan patch SQL yang disediakan sebelum menjalankan aplikasi dengan `spring.jpa.hibernate.ddl-auto=validate`. Jangan menghapus database produksi/berisi data untuk mengatasi error validasi.
+
+## Modul yang tersedia pada paket ini
+
+- Login/logout dan pembatasan akses berbasis role Admin/Petugas.
+- Dashboard admin dan petugas.
+- Statistik admin.
+- Pengelolaan data bencana (tambah dan hapus).
+- Pengelolaan barang/logistik (tambah dan hapus).
+- Pengelolaan akun Admin/Petugas (tambah akun dan aktif/nonaktif).
+- Daftar laporan dan perubahan status laporan oleh Admin.
+- Pembuatan draft laporan, unggah/hapus/unduh dokumentasi oleh Petugas.
+- Feedback laporan oleh Admin dan daftar feedback untuk Petugas.
+
+Catatan: kebutuhan bantuan dan integrasi Chat AI pada source awal masih berupa struktur data/izin, belum disediakan alur UI end-to-end di paket ini. Jangan menganggap kedua fitur tersebut sudah terimplementasi penuh.
+
+
+Pembaruan fitur: halaman Laporan Bencana sekarang juga memuat pengelolaan data kejadian bencana. Halaman Kelola Stok Barang menyediakan transaksi stok masuk dan stok keluar, validasi jumlah, serta peringatan stok menipis berdasarkan stok minimum.

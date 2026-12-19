@@ -34,6 +34,10 @@ public class Laporan {
     @JoinColumn(name = "bencana_id")
     private Bencana bencana;
 
+    @ManyToOne
+    @JoinColumn(name = "verified_by")
+    private User verifiedBy;
+
     private String judul;
 
     private String lokasi;
@@ -43,6 +47,7 @@ public class Laporan {
     @Column(name = "waktu_kejadian")
     private LocalDateTime waktuKejadian;
 
+    @Column(name = "status", length = 30)
     private String status;
 
     @Column(name = "created_at")

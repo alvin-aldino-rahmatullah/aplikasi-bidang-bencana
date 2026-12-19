@@ -9,4 +9,10 @@ public interface LaporanRepository extends JpaRepository<Laporan, Integer> {
     List<Laporan> findByUserIdOrderByUpdatedAtDesc(Integer userId);
 
     Optional<Laporan> findByIdAndUserId(Integer id, Integer userId);
+
+    long countByStatus(String status);
+
+    long countByStatusNot(String status);
+
+    List<Laporan> findTop5ByStatusNotOrderByCreatedAtDesc(String status);
 }

@@ -1,107 +1,42 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lihat Statistik | SIGAP</title>
-<link rel="stylesheet" th:href="@{/css/statistik.css}">
-</head>
+<head th:replace="~{fragments/base :: head('Statistik')} "></head>
 <body>
 <div class="layout">
-
-  <aside class="side">
-    <div class="brand"><b>SIGAP</b><small>Sistem Bantuan Bencana</small></div>
-    <nav class="nav">
-      <div class="group"><h6>UTAMA</h6>
-        <a href="/admin/dashboard">Dashboard</a>
-        <a href="/admin/statistik" class="on">Lihat Statistik</a>
+  <aside th:replace="~{fragments/sidebar-admin :: sidebar('statistik')}"></aside>
+  <div class="content">
+    <header th:replace="~{fragments/base :: topbar}"></header>
+    <main class="page-content">
+      <div class="page-heading">
+        <div><h1>Statistik</h1><p>Evaluasi kebutuhan, kecepatan respons, dan pemerataan penyaluran bantuan.</p></div>
+        <button class="btn btn-primary" id="unduh">Unduh laporan</button>
       </div>
-      <div class="group"><h6>OPERASIONAL</h6>
-        <a href="/bencana">Data Bencana</a>
-        <a href="/laporan">Laporan Bencana</a>
-        <a href="/kebutuhan">Kebutuhan Bantuan</a>
-        <a href="/barang">Kelola Stok Barang</a>
-        <a href="/dokumentasi">Dokumentasi Laporan</a>
-        <a href="/feedback">Feedback Admin</a>
-        <a href="/chat-ai">Chat AI</a>
-      </div>
-      <div class="group"><h6>ADMINISTRASI</h6>
-        <a href="/users">Kelola User</a>
-        <a href="/akses">Akses Dashboard Admin</a>
-      </div>
-      <div class="group"><a href="/logout">Logout</a></div>
-    </nav>
-  </aside>
-
-  <div class="main">
-    <header class="top">
-      <input type="search" placeholder="Cari laporan, barang, atau pengguna...">
-      <div class="user"><span id="namaUser">Admin</span><small>Administrator</small></div>
-    </header>
-
-    <main class="content">
-      <div class="crumb">Ruang operasi bantuan / Lihat Statistik</div>
-      <div class="head">
-        <div>
-          <h1>Lihat Statistik</h1>
-          <p>Evaluasi kebutuhan, kecepatan respons, dan pemerataan penyaluran bantuan.</p>
-        </div>
-        <button class="btn" id="unduh">Unduh laporan</button>
-      </div>
-
-      <form class="filters" id="filter">
-        <input type="date" id="start" aria-label="Tanggal mulai">
-        <input type="date" id="end" aria-label="Tanggal akhir">
-        <select id="lokasi"><option value="">Semua wilayah</option></select>
-        <select id="bencana"><option value="">Semua bencana</option></select>
-      </form>
-
-      <section class="grid kpi">
-        <div class="card kpi"><div class="label">Bantuan disetujui</div><div class="val" id="kSetuju">-</div><div class="note">unit barang pada periode ini</div></div>
-        <div class="card kpi"><div class="label">Kebutuhan terpenuhi</div><div class="val" id="kPenuhi">-</div><div class="note" id="kPenuhiNote">&nbsp;</div></div>
-        <div class="card kpi"><div class="label">Rata-rata verifikasi</div><div class="val" id="kJam">-</div><div class="note">dari laporan dibuat sampai diverifikasi</div></div>
-        <div class="card kpi"><div class="label">Stok menipis</div><div class="val" id="kStok">-</div><div class="note">jenis barang di bawah stok minimum</div></div>
+      <form class="card card-body mb-3" id="filter"><div class="row g-2">
+        <div class="col-sm-6 col-lg-3"><label class="form-label small fw-semibold">Tanggal mulai</label><input class="form-control" type="date" id="start" aria-label="Tanggal mulai"></div>
+        <div class="col-sm-6 col-lg-3"><label class="form-label small fw-semibold">Tanggal akhir</label><input class="form-control" type="date" id="end" aria-label="Tanggal akhir"></div>
+        <div class="col-sm-6 col-lg-3"><label class="form-label small fw-semibold">Wilayah</label><select class="form-select" id="lokasi"><option value="">Semua wilayah</option></select></div>
+        <div class="col-sm-6 col-lg-3"><label class="form-label small fw-semibold">Bencana</label><select class="form-select" id="bencana"><option value="">Semua bencana</option></select></div>
+      </div></form>
+      <section class="row g-3 mb-3">
+        <div class="col-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Bantuan disetujui</div><div class="fs-2 fw-semibold" id="kSetuju">-</div><div class="small text-muted">unit barang pada periode ini</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Kebutuhan terpenuhi</div><div class="fs-2 fw-semibold" id="kPenuhi">-</div><div class="small text-muted" id="kPenuhiNote">&nbsp;</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Rata-rata verifikasi</div><div class="fs-2 fw-semibold" id="kJam">-</div><div class="small text-muted">dari laporan dibuat sampai diverifikasi</div></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Stok menipis</div><div class="fs-2 fw-semibold" id="kStok">-</div><div class="small text-muted">jenis barang di bawah stok minimum</div></div></div></div>
       </section>
-
-      <section class="grid two">
-        <div class="card">
-          <h3>Tren permintaan bantuan</h3>
-          <div class="sub">Volume barang yang diminta dan disetujui tiap pekan</div>
-          <div class="chart-box"><canvas id="cTren"></canvas></div>
-        </div>
-        <div class="card">
-          <h3>Komposisi jenis bencana</h3>
-          <div class="sub" id="subJenis">&nbsp;</div>
-          <div class="donut-wrap">
-            <canvas id="cJenis"></canvas>
-            <div class="donut-mid"><div><b id="totalLaporan">0</b><br><small>laporan</small></div></div>
-          </div>
-          <div class="legend" id="legendJenis"></div>
-        </div>
+      <section class="row g-3 mb-3">
+        <div class="col-lg-8"><div class="card h-100"><div class="card-body"><h5 class="card-title">Tren permintaan bantuan</h5><p class="small text-muted">Volume barang yang diminta dan disetujui tiap pekan</p><div style="height:260px"><canvas id="cTren"></canvas></div></div></div></div>
+        <div class="col-lg-4"><div class="card h-100"><div class="card-body"><h5 class="card-title">Komposisi jenis bencana</h5><p class="small text-muted" id="subJenis">&nbsp;</p><div style="height:210px;position:relative"><canvas id="cJenis"></canvas><div class="position-absolute top-50 start-50 translate-middle text-center"><b class="fs-3" id="totalLaporan">0</b><div class="small text-muted">laporan</div></div></div><div class="small mt-2" id="legendJenis"></div></div></div></div>
       </section>
-
-      <section class="grid two">
-        <div class="card">
-          <h3>Kinerja pemenuhan per wilayah</h3>
-          <div class="sub">Dihitung dari jumlah barang yang diminta dan yang disetujui</div>
-          <table>
-            <thead><tr><th>Wilayah</th><th class="num">Permintaan</th><th class="num">Disetujui</th><th class="num">Pemenuhan</th><th>Status</th></tr></thead>
-            <tbody id="tbLokasi"></tbody>
-          </table>
-        </div>
-        <div class="card">
-          <h3>Pemenuhan per barang</h3>
-          <div class="sub">Porsi permintaan yang sudah disetujui</div>
-          <div id="barang"></div>
-        </div>
+      <section class="row g-3">
+        <div class="col-lg-7"><div class="card h-100"><div class="card-body"><h5 class="card-title">Kinerja pemenuhan per wilayah</h5><p class="small text-muted">Dihitung dari jumlah barang yang diminta dan yang disetujui</p><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Wilayah</th><th class="text-end">Permintaan</th><th class="text-end">Disetujui</th><th class="text-end">Pemenuhan</th><th>Status</th></tr></thead><tbody id="tbLokasi"></tbody></table></div></div></div></div>
+        <div class="col-lg-5"><div class="card h-100"><div class="card-body"><h5 class="card-title">Pemenuhan per barang</h5><p class="small text-muted">Porsi permintaan yang sudah disetujui</p><div id="barang"></div></div></div></div>
       </section>
-
-      <p class="foot" id="foot"></p>
+      <p class="small text-muted mt-3 mb-0" id="foot"></p>
     </main>
   </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<th:block th:replace="~{fragments/base :: scripts}"></th:block>
 <script th:src="@{/js/statistik.js}"></script>
 </body>
 </html>

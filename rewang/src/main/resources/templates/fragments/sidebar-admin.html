@@ -6,9 +6,10 @@
 
     <nav class="nav flex-column mt-2">
         <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/admin/dashboard}">Dashboard</a>
-        <a class="nav-link" th:classappend="${active == 'user'} ? 'active'" href="#">Kelola User</a>
-        <a class="nav-link" th:classappend="${active == 'laporan'} ? 'active'" href="#">Laporan Bencana</a>
-        <a class="nav-link" th:classappend="${active == 'logistik'} ? 'active'" href="#">Logistik</a>
+        <a class="nav-link" th:classappend="${active == 'statistik'} ? 'active'" th:href="@{/admin/statistik}">Statistik</a>
+        <a class="nav-link" th:classappend="${active == 'user'} ? 'active'" th:href="@{/admin/users}">Kelola User</a>
+        <a class="nav-link" th:classappend="${active == 'laporan'} ? 'active'" th:href="@{/admin/laporan}">Laporan Bencana</a>
+        <a class="nav-link" th:classappend="${active == 'logistik'} ? 'active'" th:href="@{/admin/barang}">Logistik</a>
     </nav>
 
     <div class="sidebar-footer">
