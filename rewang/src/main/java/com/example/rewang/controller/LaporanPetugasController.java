@@ -13,6 +13,7 @@ import com.example.rewang.service.CurrentUserService;
 import com.example.rewang.service.DokumentasiStorageService;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/petugas/laporan")
 public class LaporanPetugasController {
+
+    private static final int JUDUL_MAKS = 200;
+    private static final int LOKASI_MAKS = 255;
+    private static final int DESKRIPSI_MAKS = 5000;
 
     private final CurrentUserService currentUserService;
     private final LaporanRepository laporanRepository;
@@ -95,6 +100,9 @@ public class LaporanPetugasController {
             @RequestParam(required = false) Integer bencanaId,
             @RequestParam(required = false) String judul,
             @RequestParam(required = false) String isi,
+            @RequestParam(required = false) String lokasi,
+            @RequestParam(required = false) String waktuKejadian,
+            @RequestParam(required = false) String deskripsi,
             @RequestParam(defaultValue = "draft") String aksi,
             RedirectAttributes redirectAttributes) {
 
@@ -105,8 +113,14 @@ public class LaporanPetugasController {
             return "redirect:/petugas/laporan/buat";
         }
 
-        if (judul.trim().length() > 200) {
+        if (judul.trim().length() > JUDUL_MAKS) {
             redirectAttributes.addFlashAttribute("error", "Judul laporan tidak boleh lebih dari 200 karakter.");
+            return "redirect:/petugas/laporan/buat";
+        }
+
+        String galatKejadian = validasiKejadian(lokasi, waktuKejadian, deskripsi);
+        if (galatKejadian != null) {
+            redirectAttributes.addFlashAttribute("error", galatKejadian);
             return "redirect:/petugas/laporan/buat";
         }
 
@@ -124,6 +138,9 @@ public class LaporanPetugasController {
         laporan.setBencana(bencana);
         laporan.setJudul(judul.trim());
         laporan.setIsi(isi.trim());
+        laporan.setLokasi(lokasi.trim());
+        laporan.setWaktuKejadian(parseWaktu(waktuKejadian));
+        laporan.setDeskripsi(bersihkan(deskripsi));
         laporan.setStatus(ajukan ? Laporan.STATUS_TERKIRIM : Laporan.STATUS_DRAFT);
         laporan.setCreatedAt(now);
         laporan.setUpdatedAt(now);
@@ -200,6 +217,9 @@ public class LaporanPetugasController {
             @RequestParam(required = false) Integer bencanaId,
             @RequestParam(required = false) String judul,
             @RequestParam(required = false) String isi,
+            @RequestParam(required = false) String lokasi,
+            @RequestParam(required = false) String waktuKejadian,
+            @RequestParam(required = false) String deskripsi,
             @RequestParam(defaultValue = "draft") String aksi,
             RedirectAttributes redirectAttributes) {
 
@@ -221,8 +241,14 @@ public class LaporanPetugasController {
             return "redirect:/petugas/laporan/" + id + "/edit";
         }
 
-        if (judul.trim().length() > 200) {
+        if (judul.trim().length() > JUDUL_MAKS) {
             redirectAttributes.addFlashAttribute("error", "Judul laporan tidak boleh lebih dari 200 karakter.");
+            return "redirect:/petugas/laporan/" + id + "/edit";
+        }
+
+        String galatKejadian = validasiKejadian(lokasi, waktuKejadian, deskripsi);
+        if (galatKejadian != null) {
+            redirectAttributes.addFlashAttribute("error", galatKejadian);
             return "redirect:/petugas/laporan/" + id + "/edit";
         }
 
@@ -237,6 +263,9 @@ public class LaporanPetugasController {
         laporan.setBencana(bencana);
         laporan.setJudul(judul.trim());
         laporan.setIsi(isi.trim());
+        laporan.setLokasi(lokasi.trim());
+        laporan.setWaktuKejadian(parseWaktu(waktuKejadian));
+        laporan.setDeskripsi(bersihkan(deskripsi));
         if (ajukan) {
             laporan.setStatus(Laporan.STATUS_TERKIRIM);
         }
@@ -311,5 +340,43 @@ public class LaporanPetugasController {
 
         redirectAttributes.addFlashAttribute("sukses", "Laporan draft berhasil dihapus.");
         return "redirect:/petugas/laporan";
+    }
+
+    // ---- helper ----
+
+    /** Mengembalikan pesan galat, atau null bila data kejadian valid. */
+    static String validasiKejadian(String lokasi, String waktuKejadian, String deskripsi) {
+        if (lokasi == null || lokasi.isBlank()) {
+            return "Lokasi kejadian wajib diisi.";
+        }
+        if (lokasi.trim().length() > LOKASI_MAKS) {
+            return "Lokasi kejadian tidak boleh lebih dari " + LOKASI_MAKS + " karakter.";
+        }
+        if (waktuKejadian == null || waktuKejadian.isBlank()) {
+            return "Waktu kejadian wajib diisi.";
+        }
+        if (parseWaktu(waktuKejadian) == null) {
+            return "Format waktu kejadian tidak valid.";
+        }
+        if (deskripsi != null && deskripsi.trim().length() > DESKRIPSI_MAKS) {
+            return "Deskripsi tidak boleh lebih dari " + DESKRIPSI_MAKS + " karakter.";
+        }
+        return null;
+    }
+
+    /** Input datetime-local berformat yyyy-MM-dd'T'HH:mm. Null jika tidak valid. */
+    static LocalDateTime parseWaktu(String waktu) {
+        if (waktu == null || waktu.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDateTime.parse(waktu.trim());
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    private static String bersihkan(String teks) {
+        return teks == null || teks.isBlank() ? null : teks.trim();
     }
 }
