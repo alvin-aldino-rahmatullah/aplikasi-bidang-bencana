@@ -1,89 +1,164 @@
-/* REWANG – Bento Lime & Dark UI (override Bootstrap) */
-:root{
-  --rw-bg:#ECEFF4;--rw-pn:#fff;--rw-row:#ECEFF4;--rw-tx:#121316;--rw-mu:#6B7A90;
-  --rw-dk:#121316;--rw-lime:#D9FF3F;--rw-bl:#2563EB;--rw-lb:#6EA5FF;
-  --rewang-navy:#121316;--rewang-blue:#2563EB;--rewang-bg:#ECEFF4;--rewang-line:#E3E8F0;
-  --bs-primary:#2563EB;--bs-body-font-family:"Inter",system-ui,sans-serif;
+:root {
+
+  --rw-bg: #F5F5F5;
+  --rw-pn: #FFFFFF;
+  --rw-row: #F5F5F5;
+  --rw-tx: #262626;
+  --rw-mu: #000000;
+
+  --rw-dk: #F97316;
+  --rw-lime: #FFFFFF;
+  --rw-bl: #F97316;
+  --rw-lb: #FB923C;
+
+
+  --rewang-navy: #F97316;
+  --rewang-blue: #F97316;
+  --rewang-bg: #F5F5F5;
+  --rewang-line: #E5E5E5;
+
+
+  --bs-primary: #F97316;
+  --bs-primary-rgb: 249, 115, 22;
+  --bs-link-color: #F97316;
+  --bs-link-hover-color: #EA580C;
+  --bs-body-font-family: "Inter", system-ui, sans-serif;
 }
+
 *{box-sizing:border-box}
-html,body{min-height:100%}
-body{margin:0;background:var(--rw-bg);color:var(--rw-tx);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+html,body{min-height:100%;margin:0}
+body{background:var(--rw-bg);color:var(--rw-tx);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
 :focus-visible{outline:2px solid var(--rw-bl)!important;outline-offset:2px}
 
-/* kerangka: topbar melayang + rail sidebar + konten */
-.layout{display:flex;gap:18px;min-height:100vh;padding:20px 28px;width:100%;max-width:none;margin:0;align-items:flex-start}
-.content{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
-.topbar{position:sticky;top:12px;z-index:20;background:var(--rw-pn);border-radius:24px;padding:12px 20px;display:flex;align-items:center;gap:14px;min-height:0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;color:var(--rw-tx);text-decoration:none}
-.brand .mark{width:32px;height:32px;border-radius:10px;background:var(--rw-lime);display:grid;place-items:center}
-.brand .mark i{width:12px;height:12px;border-radius:4px;background:var(--rw-dk)}
-.topbar .out{margin-left:auto;background:var(--rw-row);color:var(--rw-mu);font-weight:600;font-size:12px;border-radius:99px;padding:8px 16px;border:0}
-.topbar .out:hover{background:var(--rw-dk);color:#fff}
-.topbar .av{width:32px;height:32px;border-radius:50%;background:var(--rw-dk)}
+/* kerangka*/
+.layout{display:block;min-height:100vh;padding:0;width:100%;max-width:none;margin:0}
+.content{margin-left:260px;width:calc(100% - 260px);min-width:0;min-height:100vh;display:flex;flex-direction:column;gap:0;padding:24px}
+.topbar{display:none!important}
 
-/* sidebar: menu teks */
-.sidebar{width:240px;flex:0 0 240px;background:var(--rw-pn);border-radius:24px;padding:16px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:84px;box-shadow:none;color:var(--rw-tx)}
-.sidebar-header,.sidebar-footer{display:none}
-.sidebar .nav{gap:6px;margin:0!important}
-.sidebar .nav-link{display:flex;align-items:center;height:44px;padding:0 18px;margin:0;border-radius:99px;color:var(--rw-mu);font-size:14px;font-weight:500;white-space:nowrap;background:none;box-shadow:none}
+/* sidebar:*/
+.sidebar{
+  position:fixed;inset:0 auto 0 0;
+  width:260px;height:100vh;z-index:1030;
+  background:var(--rw-pn);
+  padding:24px 16px 18px;
+  display:flex;flex-direction:column;gap:22px;
+  border-radius:0;
+  box-shadow:1px 0 0 rgba(18,19,22,.04);
+  overflow-y:auto;color:var(--rw-tx)
+}
+
+/* REWANG LOGO */
+.sidebar-header{display:block;padding:0 8px 12px;border-bottom:1px solid var(--rewang-line)}
+.brand{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;text-decoration:none;color:var(--rw-tx)}
+.brand:hover{opacity:.9;color:var(--rw-tx)}
+.brand-logo{width:40px;height:40px;object-fit:contain;display:block;flex-shrink:0}
+.brand-text{font-size:16px;font-weight:800;letter-spacing:.5px;color:var(--rw-tx)}
+
+/* menu navigasi */
+.sidebar .nav{display:flex;flex-direction:column;flex:1;gap:6px;margin:0!important}
+.sidebar .nav-link{
+  display:flex;align-items:center;min-height:44px;
+  padding:0 16px;margin:0;border-radius:12px;
+  color:var(--rw-mu);font-size:14px;font-weight:500;
+  white-space:nowrap;background:none;box-shadow:none;
+  transition:background .18s ease,color .18s ease
+}
 .sidebar .nav-link:hover{background:var(--rw-row);color:var(--rw-tx)}
 .sidebar .nav-link.active{background:var(--rw-dk);color:var(--rw-lime);font-weight:600}
 
-.page-content{background:var(--rw-pn);border-radius:20px;padding:24px;width:100%;max-width:none;margin:0;min-height:560px}
+/* logout */
+.sidebar-footer{display:block;margin-top:auto!important;padding:16px 4px 0;border-top:1px solid var(--rewang-line);flex-shrink:0;width:100%}
+.sidebar-logout{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-radius:12px;background:transparent;color:var(--rw-mu);font:600 13px "Inter",system-ui,sans-serif;text-align:left;cursor:pointer}
+.sidebar-logout:hover{background:#fff0f0;color:#dc3545}
+.sidebar-logout svg{width:17px;height:17px}
+
+/* area konten utama */
+.page-content{
+  background:var(--rw-pn);border-radius:20px;padding:24px;
+  width:100%;max-width:none;margin:0;
+  min-height:calc(100vh - 48px)
+}
+
+/* heading halaman */
 .page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.25rem}
-.page-heading h1,.page-heading h2,.page-heading h3{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:0 0 .25rem;color:var(--rw-tx)}
+.page-heading h1,.page-heading h2,.page-heading h3{
+  font-size:1.5rem;font-weight:800;letter-spacing:-.02em;
+  margin:0 0 .25rem;color:var(--rw-tx)
+}
 .page-heading p{color:var(--rw-mu);margin:0}
 
-/* kartu bento */
-.card{background:var(--rw-pn);border:0;border-radius:20px;box-shadow:none}
-.row>*>.card.h-100,.row>*>.card{background:var(--rw-row)}
-.row>*:nth-child(1)>.card.h-100{background:var(--rw-dk);color:#fff}
-.row>*:nth-child(1)>.card.h-100 .text-muted,.row>*:nth-child(1)>.card.h-100 .small{color:#94A3B8!important}
-.row>*:nth-child(2)>.card.h-100{background:var(--rw-lime);color:var(--rw-dk)}
-.row>*:nth-child(2)>.card.h-100 .text-muted,.row>*:nth-child(2)>.card.h-100 .small{color:#2b3300!important}
-.card.p-3,.card.p-4,section.card{background:var(--rw-pn);border:1px solid var(--rewang-line)}
-.card-header{background:none;border-bottom:1px solid var(--rewang-line)}
+.card{background:#FFFFFF!important;color:var(--rw-tx);border:1px solid #E5E7EB;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.row>*>.card.h-100,.row>*>.card{background:#FFFFFF!important;color:var(--rw-tx)}
+.row>*:nth-child(1)>.card.h-100,.row>*:nth-child(2)>.card.h-100{background:#FFFFFF!important;color:var(--rw-tx)}
+.card .text-muted,.card .small{color:#737373!important}
+.card.p-3,.card.p-4,section.card{background:#FFFFFF!important;border:1px solid #E5E7EB}
+.card-header{background:#FFFFFF!important;border-bottom:1px solid #E5E7EB;color:var(--rw-tx)}
+.card-body{background:#FFFFFF!important;color:var(--rw-tx)}
 .card-title,h5,h6{font-weight:700}
 
-/* tabel gaya baris bento */
-.table{--bs-table-bg:transparent;--bs-table-hover-bg:transparent;border-collapse:separate;border-spacing:0 8px}
-.table thead th{color:var(--rw-mu);background:none;border:0;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;white-space:nowrap;padding:4px 14px}
-.table tbody td{background:var(--rw-row);border:0;padding:12px 14px;vertical-align:middle}
-.table tbody td:first-child{border-radius:12px 0 0 12px}.table tbody td:last-child{border-radius:0 12px 12px 0}
-.table-hover tbody tr:hover td{background:#e3e8f0}
+.table{--bs-table-bg:transparent;--bs-table-hover-bg:#FAFAFA;border-collapse:collapse;border-spacing:0;width:100%;margin-bottom:0}
+.table thead th{color:#888;background:#FFFFFF;border:0;border-bottom:1px solid #EAEAEA;font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;white-space:nowrap;padding:13px 14px}
+.table tbody td{background:#FFFFFF;color:var(--rw-tx);border:0;border-bottom:1px solid #EEEEEE;padding:13px 14px;vertical-align:middle}
+.table tbody tr:last-child td{border-bottom:0}
+.table-hover tbody tr:hover td{background:#FAFAFA}
+.table-responsive{background:#FFFFFF;border:1px solid #EAEAEA;border-radius:12px;overflow-x:auto}
+.table a{color:#3974C6;font-size:12px;font-weight:600;text-decoration:none}
+.table a:hover{color:#24569A;text-decoration:underline}
 
-/* form & tombol */
-.form-control,.form-select{background-color:var(--rw-row);border:0;border-radius:14px;padding:.7rem 1rem;color:var(--rw-tx)}
+/* form */
+.form-control,.form-select{
+  background-color:var(--rw-row);border:0;border-radius:14px;
+  padding:.7rem 1rem;color:var(--rw-tx)
+}
 .form-control:focus,.form-select:focus{background-color:var(--rw-row);box-shadow:0 0 0 2px var(--rw-bl)}
 .form-label{font-weight:600;font-size:12.5px}
+
+/* tombol */
 .btn{border-radius:99px;font-weight:600;padding:.55rem 1.1rem;font-size:13px}
-.btn-primary,.btn-success{background:var(--rw-dk);border-color:var(--rw-dk);color:var(--rw-lime)}
-.btn-primary:hover,.btn-primary:focus,.btn-primary:active,.btn-success:hover{background:#000!important;border-color:#000!important;color:var(--rw-lime)!important}
-.btn-outline-primary,.btn-outline-secondary,.btn-outline-dark{border-color:var(--rw-dk);color:var(--rw-dk);background:none}
-.btn-outline-primary:hover,.btn-outline-secondary:hover,.btn-outline-dark:hover{background:var(--rw-dk);border-color:var(--rw-dk);color:var(--rw-lime)}
-.btn-outline-danger{border-radius:99px}
+.btn-primary,.btn-success{background:var(--rw-dk);border-color:var(--rw-dk);color:#FFFFFF!important}
+.btn-primary:hover,.btn-primary:focus,.btn-primary:active,.btn-success:hover{background:#EA580C!important;border-color:#EA580C!important;color:#FFFFFF!important}
+.btn-outline-primary,.btn-outline-secondary,.btn-outline-dark{border-color:var(--rw-dk);color:var(--rw-dk)!important;background:transparent}
+.btn-outline-primary:hover,.btn-outline-secondary:hover,.btn-outline-dark:hover{background:var(--rw-dk)!important;border-color:var(--rw-dk)!important;color:#FFFFFF!important}
+.btn-outline-danger{border-radius:99px;color:#DC3545!important}
 .btn-sm{padding:.35rem .85rem;font-size:12px}
-.btn-lime{background:var(--rw-lime);color:var(--rw-dk);border:0}
+.btn-lime{background:var(--rw-lime);color:var(--rw-dk)!important;border:0}
 
 /* badge pill status */
 .badge{border-radius:99px;font-weight:700;font-size:11.5px;padding:.4em .85em}
 .badge.text-bg-secondary{background:#FFF7E0!important;color:#D97706!important}
-.badge.text-bg-primary{background:#E8F0FF!important;color:#2563EB!important}
+.badge.text-bg-primary{background:#E8F0FF!important;color:#eb2c25!important}
 .badge.text-bg-success{background:#E6F9F0!important;color:#059669!important}
 .badge.text-bg-danger{background:#FFE9EE!important;color:#E11D48!important}
 .badge.text-bg-warning{background:#FFF7E0!important;color:#D97706!important}
 .badge.text-bg-light{background:var(--rw-row)!important;color:var(--rw-mu)!important}
+
+.nav-pills .nav-link{color:var(--rw-dk);background:transparent;border-radius:8px}
+.nav-pills .nav-link:hover{color:#EA580C;background:#FFF7ED}
+.nav-pills .nav-link.active,.nav-pills .show>.nav-link{background:var(--rw-dk)!important;color:#FFFFFF!important;border-color:var(--rw-dk)!important}
+.nav-pills .nav-link:focus{box-shadow:none}
+
+
+/* elemen umum */
 .alert{border:0;border-radius:14px}
 .text-muted,.text-secondary{color:var(--rw-mu)!important}
 a{color:var(--rw-bl)}
 
-@media (max-width:991.98px){
-  .layout{padding:14px;gap:12px}
-  .page-content{padding:16px}
+/* responsive: tablet */
+@media(max-width:900px){
+  .sidebar{width:220px;padding:20px 12px}
+  .content{margin-left:220px;width:calc(100% - 220px);padding:16px}
+  .page-content{padding:18px;min-height:calc(100vh - 32px)}
 }
-@media (max-width:900px){
-  .layout{flex-direction:column}
-  .sidebar{position:static;width:100%;flex-basis:auto;flex-direction:row;overflow-x:auto;padding:10px}
-  .sidebar .nav{flex-direction:row!important}
+
+/* responsive: mobile */
+@media(max-width:600px){
+  .sidebar{width:190px;padding:16px 10px}
+  .content{margin-left:190px;width:calc(100% - 190px);padding:10px}
+  .page-content{padding:14px;border-radius:14px}
+  .sidebar .nav-link{padding:0 10px;font-size:12px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* aksesibilitas */
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}

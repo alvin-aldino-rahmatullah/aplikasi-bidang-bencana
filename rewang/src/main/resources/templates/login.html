@@ -11,8 +11,9 @@
         body{background:#ECEFF4}
         .login{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
         .lf{background:#121316;color:#fff;padding:64px 76px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
-        .lf .brand{color:#fff}
-        .pill{display:inline-block;background:#D9FF3F;color:#121316;font-weight:700;font-size:12px;padding:6px 13px;border-radius:99px}
+        .lf .login-brand{display:flex;align-items:center;justify-content:flex-start;gap:10px;color:#fff;text-decoration:none;font-size:18px;font-weight:800} 
+        .login-logo{width:44px;height:44px;object-fit:contain;display:block;flex-shrink:0;background:#FFFFFF;border-radius:10px;padding:4px}
+        .pill{display:inline-block;background:#F97316;color:#121316;font-weight:700;font-size:12px;padding:6px 13px;border-radius:99px}
         .lf h1{font-size:clamp(32px,4.2vw,54px);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:22px 0 18px;max-width:11em}
         .lf p{color:#94A3B8;line-height:1.55;max-width:30em;margin:0}
         .lf small{color:#94A3B8;font-size:12px}
@@ -26,7 +27,7 @@
 <body>
 <div class="login">
     <section class="lf">
-        <a class="brand" href="#"><span class="mark"><i></i></span>REWANG</a>
+        <a class="brand login-brand" href="#"> <img th:src="@{/images/logo-rewang.png}" alt="Logo Rewang" class="login-logo"><span>REWANG</span></a>
         <div>
             <span class="pill">BANTUAN BENCANA ALAM</span>
             <h1>Kelola laporan dan bantuan bencana dalam satu tempat.</h1>
