@@ -3,13 +3,32 @@ package com.example.rewang.controller;
 
 import com.example.rewang.entity.Barang;
 import com.example.rewang.entity.Bencana;
+import com.example.rewang.entity.Dokumentasi;
+import com.example.rewang.entity.KebutuhanBantuan;
 import com.example.rewang.entity.Laporan;
+
 import com.example.rewang.repository.BarangRepository;
 import com.example.rewang.repository.BencanaRepository;
+import com.example.rewang.repository.DokumentasiRepository;
+import com.example.rewang.repository.KebutuhanBantuanRepository;
 import com.example.rewang.repository.LaporanRepository;
+
+import com.example.rewang.service.DokumentasiStorageService;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -22,26 +41,42 @@ public class AdminDataController {
     private final BarangRepository barangRepo;
     private final BencanaRepository bencanaRepo;
     private final LaporanRepository laporanRepo;
+    private final DokumentasiRepository dokumentasiRepo;
+    private final KebutuhanBantuanRepository kebutuhanRepo;
+    private final DokumentasiStorageService dokumentasiStorageService;
+    private final Path uploadRoot;
 
     public AdminDataController(
             BarangRepository barangRepo,
             BencanaRepository bencanaRepo,
-            LaporanRepository laporanRepo) {
+            LaporanRepository laporanRepo,
+            DokumentasiRepository dokumentasiRepo,
+            KebutuhanBantuanRepository kebutuhanRepo,
+            DokumentasiStorageService dokumentasiStorageService,
+            @Value("${rewang.upload-dir:uploads}") String uploadDir) {
+
         this.barangRepo = barangRepo;
         this.bencanaRepo = bencanaRepo;
         this.laporanRepo = laporanRepo;
+        this.dokumentasiRepo = dokumentasiRepo;
+        this.kebutuhanRepo = kebutuhanRepo;
+        this.dokumentasiStorageService = dokumentasiStorageService;
+        this.uploadRoot = Paths.get(uploadDir).toAbsolutePath().normalize();
     }
 
-    // ==================== BARANG ====================
+    // =====================================================
+    // KELOLA BARANG
+    // =====================================================
 
     @GetMapping("/barang")
     public String barang(Model model) {
+
         model.addAttribute("items", barangRepo.findAll());
         model.addAttribute("item", new Barang());
+
         return "admin/barang";
     }
 
-    // Tambah barang
     @PostMapping("/barang/simpan")
     public String simpanBarang(
             @RequestParam(required = false) Integer id,
@@ -53,6 +88,7 @@ public class AdminDataController {
 
         if (namaBarang.isBlank() || satuan.isBlank()
                 || stok < 0 || stokMinimum < 0) {
+
             ra.addFlashAttribute("error", "Data barang tidak valid.");
             return "redirect:/admin/barang";
         }
@@ -70,10 +106,10 @@ public class AdminDataController {
         barangRepo.save(b);
 
         ra.addFlashAttribute("sukses", "Data barang berhasil disimpan.");
+
         return "redirect:/admin/barang";
     }
 
-    // Halaman edit barang
     @GetMapping("/barang/edit/{id}")
     public String editBarang(
             @PathVariable Integer id,
@@ -88,10 +124,10 @@ public class AdminDataController {
         }
 
         model.addAttribute("barang", barang);
+
         return "admin/barang/form";
     }
 
-    // Simpan perubahan barang
     @PostMapping("/barang/update/{id}")
     public String updateBarang(
             @PathVariable Integer id,
@@ -115,6 +151,7 @@ public class AdminDataController {
                 || barang.getStokMinimum() < 0) {
 
             ra.addFlashAttribute("error", "Data barang tidak valid.");
+
             return "redirect:/admin/barang/edit/" + id;
         }
 
@@ -127,23 +164,36 @@ public class AdminDataController {
         barangRepo.save(dataLama);
 
         ra.addFlashAttribute("sukses", "Barang berhasil diperbarui.");
+
         return "redirect:/admin/barang";
     }
 
-    // Hapus barang - mendukung dua pola URL lama
     @PostMapping({"/barang/hapus/{id}", "/barang/{id}/hapus"})
     public String hapusBarang(
             @PathVariable Integer id,
             RedirectAttributes ra) {
 
         try {
+
             if (barangRepo.existsById(id)) {
+
                 barangRepo.deleteById(id);
-                ra.addFlashAttribute("sukses", "Barang berhasil dihapus.");
+
+                ra.addFlashAttribute(
+                        "sukses",
+                        "Barang berhasil dihapus."
+                );
+
             } else {
-                ra.addFlashAttribute("error", "Barang tidak ditemukan.");
+
+                ra.addFlashAttribute(
+                        "error",
+                        "Barang tidak ditemukan."
+                );
             }
+
         } catch (Exception e) {
+
             ra.addFlashAttribute(
                     "error",
                     "Barang tidak dapat dihapus karena masih digunakan."
@@ -153,7 +203,6 @@ public class AdminDataController {
         return "redirect:/admin/barang";
     }
 
-    // Transaksi stok masuk dan keluar
     @PostMapping("/barang/{id}/stok")
     public String ubahStok(
             @PathVariable Integer id,
@@ -170,7 +219,9 @@ public class AdminDataController {
 
         if (jumlah == null || jumlah <= 0
                 || !("masuk".equals(tipe) || "keluar".equals(tipe))) {
+
             ra.addFlashAttribute("error", "Transaksi stok tidak valid.");
+
             return "redirect:/admin/barang";
         }
 
@@ -178,20 +229,24 @@ public class AdminDataController {
                 ? 0 : barang.getStok();
 
         if ("keluar".equals(tipe) && jumlah > stokSekarang) {
+
             ra.addFlashAttribute(
                     "error",
                     "Stok tidak cukup. Stok tersedia: " + stokSekarang
             );
+
             return "redirect:/admin/barang";
         }
 
         try {
+
             int stokBaru = "masuk".equals(tipe)
                     ? Math.addExact(stokSekarang, jumlah)
                     : stokSekarang - jumlah;
 
             barang.setStok(stokBaru);
             barang.setUpdatedAt(LocalDateTime.now());
+
             barangRepo.save(barang);
 
             ra.addFlashAttribute(
@@ -199,17 +254,25 @@ public class AdminDataController {
                     "Stok " + barang.getNamaBarang()
                             + " berhasil diperbarui."
             );
+
         } catch (ArithmeticException e) {
-            ra.addFlashAttribute("error", "Jumlah stok terlalu besar.");
+
+            ra.addFlashAttribute(
+                    "error",
+                    "Jumlah stok terlalu besar."
+            );
         }
 
         return "redirect:/admin/barang";
     }
 
-    // ==================== BENCANA ====================
+    // =====================================================
+    // KELOLA DATA BENCANA
+    // =====================================================
 
     @GetMapping("/bencana")
     public String bencana() {
+
         return "redirect:/admin/laporan#data-bencana";
     }
 
@@ -233,7 +296,11 @@ public class AdminDataController {
 
         bencanaRepo.save(b);
 
-        ra.addFlashAttribute("sukses", "Data bencana berhasil disimpan.");
+        ra.addFlashAttribute(
+                "sukses",
+                "Data bencana berhasil disimpan."
+        );
+
         return "redirect:/admin/laporan#data-bencana";
     }
 
@@ -243,9 +310,16 @@ public class AdminDataController {
             RedirectAttributes ra) {
 
         try {
+
             bencanaRepo.deleteById(id);
-            ra.addFlashAttribute("sukses", "Data bencana dihapus.");
+
+            ra.addFlashAttribute(
+                    "sukses",
+                    "Data bencana berhasil dihapus."
+            );
+
         } catch (Exception e) {
+
             ra.addFlashAttribute(
                     "error",
                     "Bencana tidak dapat dihapus karena masih digunakan laporan."
@@ -255,17 +329,61 @@ public class AdminDataController {
         return "redirect:/admin/laporan#data-bencana";
     }
 
-    // ==================== LAPORAN ====================
+    // =====================================================
+    // LAPORAN BENCANA
+    // =====================================================
 
     @GetMapping("/laporan")
     public String laporan(Model model) {
-        model.addAttribute("items", laporanRepo.findAll());
+
+        List<Laporan> laporanList = laporanRepo.findAll();
+
+        Map<Integer, List<Dokumentasi>> dokumentasiMap =
+                new LinkedHashMap<>();
+
+        Map<Integer, List<KebutuhanBantuan>> kebutuhanMap =
+                new LinkedHashMap<>();
+
+        for (Laporan laporan : laporanList) {
+
+            dokumentasiMap.put(
+                    laporan.getId(),
+                    dokumentasiRepo.findByLaporanIdOrderByCreatedAtDesc(
+                            laporan.getId()
+                    )
+            );
+
+            kebutuhanMap.put(
+                    laporan.getId(),
+                    kebutuhanRepo.findByLaporanId(
+                            laporan.getId()
+                    )
+            );
+        }
+
+        model.addAttribute("items", laporanList);
+
+        model.addAttribute(
+                "dokumentasiMap",
+                dokumentasiMap
+        );
+
+        model.addAttribute(
+                "kebutuhanMap",
+                kebutuhanMap
+        );
+
         model.addAttribute(
                 "bencanaItems",
                 bencanaRepo.findAllByOrderByNamaAsc()
         );
+
         return "admin/laporan";
     }
+
+    // =====================================================
+    // VERIFIKASI STATUS LAPORAN
+    // =====================================================
 
     @PostMapping("/laporan/{id}/status")
     public String statusLaporan(
@@ -276,25 +394,165 @@ public class AdminDataController {
         Laporan l = laporanRepo.findById(id).orElse(null);
 
         if (l == null) {
-            ra.addFlashAttribute("error", "Laporan tidak ditemukan.");
+
+            ra.addFlashAttribute(
+                    "error",
+                    "Laporan tidak ditemukan."
+            );
+
             return "redirect:/admin/laporan";
         }
 
         if (!List.of(
-                "DRAFT",
-                "TERKIRIM",
-                "DIVERIFIKASI",
-                "DITOLAK"
-        ).contains(status)) {
-            ra.addFlashAttribute("error", "Status tidak valid.");
+                "draft",
+                "diajukan",
+                "diverifikasi",
+                "ditolak"
+        ).contains(status.toLowerCase())) {
+
+            ra.addFlashAttribute(
+                    "error",
+                    "Status laporan tidak valid."
+            );
+
             return "redirect:/admin/laporan";
         }
 
-        l.setStatus(status);
+        l.setStatus(status.toLowerCase());
         l.setUpdatedAt(LocalDateTime.now());
+
         laporanRepo.save(l);
 
-        ra.addFlashAttribute("sukses", "Status laporan diperbarui.");
+        ra.addFlashAttribute(
+                "sukses",
+                "Status laporan berhasil diperbarui."
+        );
+
+        return "redirect:/admin/laporan";
+    }
+
+    // =====================================================
+    // LIHAT DOKUMENTASI LAPORAN
+    // =====================================================
+
+    @GetMapping("/laporan/{laporanId}/dokumentasi/{dokId}")
+    public ResponseEntity<Resource> lihatDokumentasi(
+            @PathVariable Integer laporanId,
+            @PathVariable Integer dokId) {
+
+        Dokumentasi dokumen = dokumentasiRepo
+                .findByIdAndLaporanId(dokId, laporanId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Dokumentasi tidak ditemukan."
+                        )
+                );
+
+        Path target = uploadRoot
+                .resolve(dokumen.getFileUrl())
+                .normalize();
+
+        if (!target.startsWith(uploadRoot)
+                || !Files.isRegularFile(target)) {
+
+            throw new IllegalArgumentException(
+                    "File dokumentasi tidak ditemukan."
+            );
+        }
+
+        String namaFile = dokumen.getDisplayName();
+
+        return ResponseEntity.ok()
+                .contentType(
+                        dokumentasiStorageService.mediaType(namaFile)
+                )
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"" + namaFile.replace("\"", "") + "\""
+                )
+                .body(new FileSystemResource(target));
+    }
+
+    // =====================================================
+    // VERIFIKASI KEBUTUHAN BARANG
+    // =====================================================
+
+    @PostMapping("/laporan/{laporanId}/kebutuhan/{id}/verifikasi")
+    public String verifikasiKebutuhan(
+            @PathVariable Integer laporanId,
+            @PathVariable Integer id,
+            @RequestParam String status,
+            @RequestParam Integer jumlahDisetujui,
+            @RequestParam(required = false) String catatan,
+            RedirectAttributes ra) {
+
+        KebutuhanBantuan kebutuhan = kebutuhanRepo
+                .findById(id)
+                .orElse(null);
+
+        if (kebutuhan == null
+                || kebutuhan.getLaporan() == null
+                || !kebutuhan.getLaporan().getId().equals(laporanId)) {
+
+            ra.addFlashAttribute(
+                    "error",
+                    "Permintaan kebutuhan barang tidak ditemukan."
+            );
+
+            return "redirect:/admin/laporan";
+        }
+
+        if (!List.of(
+                "menunggu",
+                "disetujui",
+                "ditolak"
+        ).contains(status)) {
+
+            ra.addFlashAttribute(
+                    "error",
+                    "Status verifikasi tidak valid."
+            );
+
+            return "redirect:/admin/laporan";
+        }
+
+        if (jumlahDisetujui == null
+                || jumlahDisetujui < 0
+                || jumlahDisetujui > kebutuhan.getJumlahDiminta()) {
+
+            ra.addFlashAttribute(
+                    "error",
+                    "Jumlah barang yang disetujui tidak valid."
+            );
+
+            return "redirect:/admin/laporan";
+        }
+
+        if ("disetujui".equals(status) && jumlahDisetujui == 0) {
+
+            ra.addFlashAttribute(
+                    "error",
+                    "Jumlah barang yang disetujui harus lebih dari 0."
+            );
+
+            return "redirect:/admin/laporan";
+        }
+
+        if ("ditolak".equals(status)) {
+            jumlahDisetujui = 0;
+        }
+
+        kebutuhan.setStatus(status);
+        kebutuhan.setJumlahDisetujui(jumlahDisetujui);
+        kebutuhan.setCatatan(catatan);
+
+        kebutuhanRepo.save(kebutuhan);
+
+        ra.addFlashAttribute(
+                "sukses",
+                "Verifikasi kebutuhan barang berhasil disimpan."
+        );
+
         return "redirect:/admin/laporan";
     }
 }
