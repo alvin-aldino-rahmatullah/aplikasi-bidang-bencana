@@ -182,13 +182,25 @@ class LaporanPetugasControllerTest {
                 currentUserService, laporanRepo, bencanaRepo, null, null, null);
 
         RedirectAttributes ra = new RedirectAttributesModelMap();
-        String redirect = controller.simpan(auth, 1, "Judul Draft", "Isi Laporan", "draft", ra);
+        String redirect = controller.simpan(
+                auth,
+                1,
+                "Judul Draft",
+                "Isi Laporan",
+                "Jl. Merdeka No. 1",
+                "2026-12-20T14:00",
+                "Deskripsi kejadian banjir",
+                "draft",
+                ra);
 
         assertEquals("redirect:/petugas/laporan/101", redirect);
         assertEquals(1, saved.size());
         assertEquals(Laporan.STATUS_DRAFT, saved.get(0).getStatus());
         assertEquals("Judul Draft", saved.get(0).getJudul());
         assertEquals(user, saved.get(0).getUser());
+        assertEquals("Jl. Merdeka No. 1", saved.get(0).getLokasi());
+        assertEquals(LocalDateTime.of(2026, 12, 20, 14, 0), saved.get(0).getWaktuKejadian());
+        assertEquals("Deskripsi kejadian banjir", saved.get(0).getDeskripsi());
         assertTrue(ra.getFlashAttributes().containsKey("sukses"));
     }
 
@@ -220,7 +232,16 @@ class LaporanPetugasControllerTest {
                 currentUserService, laporanRepo, bencanaRepo, null, null, null);
 
         RedirectAttributes ra = new RedirectAttributesModelMap();
-        String redirect = controller.simpan(auth, 1, "Judul Ajuan", "Isi Laporan Ajuan", "ajukan", ra);
+        String redirect = controller.simpan(
+                auth,
+                1,
+                "Judul Ajuan",
+                "Isi Laporan Ajuan",
+                "Desa Sukamaju",
+                "2026-12-20T14:00",
+                "Deskripsi kejadian",
+                "ajukan",
+                ra);
 
         assertEquals("redirect:/petugas/laporan/102", redirect);
         assertEquals(1, saved.size());
@@ -233,7 +254,7 @@ class LaporanPetugasControllerTest {
                 currentUserService, null, null, null, null, null);
 
         RedirectAttributes ra = new RedirectAttributesModelMap();
-        String redirect = controller.simpan(auth, null, "", "", "draft", ra);
+        String redirect = controller.simpan(auth, null, "", "", "", "", "", "draft", ra);
 
         assertEquals("redirect:/petugas/laporan/buat", redirect);
         assertTrue(ra.getFlashAttributes().containsKey("error"));

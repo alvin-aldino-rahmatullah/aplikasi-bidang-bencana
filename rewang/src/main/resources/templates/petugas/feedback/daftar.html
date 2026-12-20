@@ -20,7 +20,7 @@
 
             <div th:if="${selectedLaporan != null}" class="alert alert-info py-2">
                 Menampilkan feedback untuk laporan: <strong th:text="${selectedLaporan.judul}">Judul</strong>
-                (Status: <span class="badge text-bg-secondary" th:text="${selectedLaporan.status}">STATUS</span>)
+                (Status: <th:block th:replace="~{fragments/status-badge :: laporan(${selectedLaporan.statusKey})}"></th:block>)
             </div>
 
             <div th:if="${#lists.isEmpty(feedbackList)}" class="alert alert-light border">
@@ -43,8 +43,8 @@
                         <td>
                             <strong th:text="${fb.laporan != null ? fb.laporan.judul : '-'}">Judul Laporan</strong>
                             <div class="small text-muted" th:if="${fb.laporan != null}">
-                                <span class="badge text-bg-secondary" th:text="${fb.laporan.status}">STATUS</span>
-                                <span th:text="${fb.laporan.lokasi}">Lokasi</span>
+                                <th:block th:replace="~{fragments/status-badge :: laporan(${fb.laporan.statusKey})}"></th:block>
+                                <span th:text="${fb.laporan.lokasi != null ? fb.laporan.lokasi : (fb.laporan.bencana != null ? fb.laporan.bencana.nama : '')}">Lokasi</span>
                             </div>
                         </td>
                         <td>
@@ -58,7 +58,7 @@
                         </td>
                         <td>
                             <a th:if="${fb.laporan != null}"
-                               th:href="@{/petugas/dokumentasi/{id}(id=${fb.laporan.id})}"
+                               th:href="@{/petugas/laporan/{id}(id=${fb.laporan.id})}"
                                class="btn btn-sm btn-outline-primary"
                                title="Lihat Laporan">
                                 Detail
@@ -75,4 +75,3 @@
 <th:block th:replace="~{fragments/base :: scripts}"></th:block>
 </body>
 </html>
-

@@ -42,11 +42,31 @@
                                    required maxlength="200">
                         </div>
 
+                        <div class="col-md-6">
+                            <label for="lokasi" class="form-label fw-semibold">Lokasi Kejadian <span class="text-danger">*</span></label>
+                            <input type="text" id="lokasi" name="lokasi" class="form-control"
+                                   th:value="${laporan.lokasi}"
+                                   required maxlength="255">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="waktuKejadian" class="form-label fw-semibold">Waktu Kejadian <span class="text-danger">*</span></label>
+                            <input type="datetime-local" id="waktuKejadian" name="waktuKejadian" class="form-control"
+                                   th:value="${laporan.waktuKejadian != null ? #temporals.format(laporan.waktuKejadian, 'yyyy-MM-dd') + 'T' + #temporals.format(laporan.waktuKejadian, 'HH:mm') : ''}"
+                                   required>
+                        </div>
+
                         <div class="col-md-12">
                             <label for="isi" class="form-label fw-semibold">Isi Laporan / Keterangan Kejadian <span class="text-danger">*</span></label>
                             <textarea id="isi" name="isi" class="form-control" rows="8"
                                       th:text="${laporan.isi}"
                                       required></textarea>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="deskripsi" class="form-label fw-semibold">Deskripsi Tambahan <span class="text-muted fw-normal">(opsional)</span></label>
+                            <textarea id="deskripsi" name="deskripsi" class="form-control" rows="3" maxlength="5000"
+                                      th:text="${laporan.deskripsi}"></textarea>
                         </div>
 
                         <div class="col-12 d-flex justify-content-between align-items-center mt-4 pt-3 border-top">

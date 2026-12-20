@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Pakai: ~{fragments/status-badge :: laporan(${lap.statusKey})} -->
+<span th:fragment="laporan(status)" th:switch="${status}">
+    <span th:case="'draft'" class="badge text-bg-secondary">Draft</span>
+    <span th:case="'diajukan'" class="badge text-bg-primary">Diajukan</span>
+    <span th:case="'diverifikasi'" class="badge text-bg-success">Diverifikasi</span>
+    <span th:case="'ditolak'" class="badge text-bg-danger">Ditolak</span>
+    <span th:case="*" class="badge text-bg-light border" th:text="${status}">-</span>
+</span>
+
+<!-- Pakai: ~{fragments/status-badge :: kebutuhan(${k.status})} -->
+<span th:fragment="kebutuhan(status)" th:switch="${status}">
+    <span th:case="'menunggu'" class="badge text-bg-warning">Menunggu</span>
+    <span th:case="'disetujui'" class="badge text-bg-success">Disetujui</span>
+    <span th:case="'ditolak'" class="badge text-bg-danger">Ditolak</span>
+    <span th:case="*" class="badge text-bg-light border" th:text="${status}">-</span>
+</span>
+
+</body>
+</html>

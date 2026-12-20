@@ -41,11 +41,29 @@
                                    required maxlength="200">
                         </div>
 
+                        <div class="col-md-6">
+                            <label for="lokasi" class="form-label fw-semibold">Lokasi Kejadian <span class="text-danger">*</span></label>
+                            <input type="text" id="lokasi" name="lokasi" class="form-control"
+                                   placeholder="Contoh: Desa Karanganyar, Kec. Sumbang, Kab. Banyumas"
+                                   required maxlength="255">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="waktuKejadian" class="form-label fw-semibold">Waktu Kejadian <span class="text-danger">*</span></label>
+                            <input type="datetime-local" id="waktuKejadian" name="waktuKejadian" class="form-control" required>
+                        </div>
+
                         <div class="col-md-12">
                             <label for="isi" class="form-label fw-semibold">Isi Laporan / Keterangan Kejadian <span class="text-danger">*</span></label>
                             <textarea id="isi" name="isi" class="form-control" rows="8"
                                       placeholder="Tuliskan detail kronologi, dampak kerusakan, jumlah korban terdampak, kondisi terkini, serta kebutuhan mendesak di lokasi bencana..."
                                       required></textarea>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="deskripsi" class="form-label fw-semibold">Deskripsi Tambahan <span class="text-muted fw-normal">(opsional)</span></label>
+                            <textarea id="deskripsi" name="deskripsi" class="form-control" rows="3" maxlength="5000"
+                                      placeholder="Informasi pelengkap, misalnya akses jalan, kondisi cuaca, atau kontak warga setempat..."></textarea>
                         </div>
 
                         <div class="col-12 d-flex justify-content-between align-items-center mt-4 pt-3 border-top">

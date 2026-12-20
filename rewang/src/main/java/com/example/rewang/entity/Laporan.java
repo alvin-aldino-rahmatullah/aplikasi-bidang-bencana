@@ -1,4 +1,3 @@
-
 package com.example.rewang.entity;
 
 import jakarta.persistence.Column;
@@ -68,5 +67,16 @@ public class Laporan {
 
     public boolean isDraft() {
         return STATUS_DRAFT.equals(status);
+    }
+
+    public String getStatusKey() {
+        if (status == null || status.isBlank()) {
+            return "";
+        }
+        return status.trim().toLowerCase();
+    }
+
+    public boolean isKebutuhanBisaDiubah() {
+        return isDraft() || STATUS_TERKIRIM.equalsIgnoreCase(status);
     }
 }

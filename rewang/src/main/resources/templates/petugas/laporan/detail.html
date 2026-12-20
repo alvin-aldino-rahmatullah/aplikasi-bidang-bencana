@@ -13,13 +13,13 @@
                     <a th:href="@{/petugas/laporan}" class="btn btn-outline-secondary btn-sm mb-2">&larr; Kembali ke Daftar Laporan</a>
                     <h3 class="mb-1" th:text="${laporan.judul}">Judul Laporan</h3>
                     <div>
-                        <span th:if="${laporan.status == 'draft'}" class="badge text-bg-secondary fs-6">Draft</span>
-                        <span th:if="${laporan.status == 'diajukan'}" class="badge text-bg-primary fs-6">Diajukan ke Admin</span>
-                        <span th:if="${laporan.status == 'diverifikasi'}" class="badge text-bg-success fs-6">Diverifikasi oleh Admin</span>
+                        <span class="fs-6">
+                            <th:block th:replace="~{fragments/status-badge :: laporan(${laporan.status != null ? laporan.status.toLowerCase() : ''})}"></th:block>
+                        </span>
                     </div>
                 </div>
 
-                <div class="d-flex gap-2">
+                <div class="d-flex gap-2 flex-wrap">
                     <!-- Tombol Aksi Jika Draft -->
                     <div th:if="${laporan.isDraft()}" class="d-flex gap-2 flex-wrap">
                         <a th:href="@{/petugas/laporan/{id}/edit(id=${laporan.id})}" class="btn btn-outline-secondary">
@@ -39,9 +39,12 @@
                         </form>
                     </div>
 
-                    <!-- Tombol Kelola Dokumentasi -->
+                    <!-- Tombol Kelola Dokumentasi & Kebutuhan -->
                     <a th:href="@{/petugas/dokumentasi/{id}(id=${laporan.id})}" class="btn btn-outline-primary">
                         Kelola Dokumentasi
+                    </a>
+                    <a th:href="@{/petugas/kebutuhan(laporanId=${laporan.id})}" class="btn btn-outline-primary">
+                        Kebutuhan Bantuan
                     </a>
                 </div>
             </div>
@@ -67,6 +70,10 @@
                                  th:text="${laporan.isi}">
                                 Isi laporan lengkap...
                             </div>
+                            <div th:if="${laporan.deskripsi != null and laporan.deskripsi != laporan.isi}">
+                                <small class="text-muted d-block mb-1">Deskripsi Tambahan</small>
+                                <div style="white-space: pre-wrap;" th:text="${laporan.deskripsi}">Deskripsi...</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -87,7 +94,11 @@
                             </div>
                             <div class="mb-3">
                                 <small class="text-muted d-block">Lokasi Kejadian</small>
-                                <span th:text="${laporan.bencana != null ? laporan.bencana.lokasi : '-'}">Lokasi</span>
+                                <span th:text="${laporan.lokasi != null ? laporan.lokasi : (laporan.bencana != null ? laporan.bencana.lokasi : '-')}">Lokasi</span>
+                            </div>
+                            <div class="mb-3" th:if="${laporan.waktuKejadian != null}">
+                                <small class="text-muted d-block">Waktu Kejadian</small>
+                                <span th:text="${#temporals.format(laporan.waktuKejadian, 'dd-MM-yyyy HH:mm')}">01-01-2026 10:00</span>
                             </div>
                             <div class="mb-3" th:if="${laporan.bencana != null && laporan.bencana.tanggalKejadian != null}">
                                 <small class="text-muted d-block">Tanggal Kejadian</small>

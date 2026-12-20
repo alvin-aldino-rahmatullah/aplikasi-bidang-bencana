@@ -47,6 +47,10 @@
                     <a class="nav-link" th:classappend="${selectedStatus == 'diverifikasi'} ? 'active'"
                        th:href="@{/petugas/laporan(status='diverifikasi')}">Diverifikasi</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${selectedStatus == 'ditolak'} ? 'active'"
+                       th:href="@{/petugas/laporan(status='ditolak')}">Ditolak</a>
+                </li>
             </ul>
 
             <!-- Tabel Daftar Laporan -->
@@ -59,13 +63,13 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                     <tr>
-                        <th style="width: 5%;">#</th>
-                        <th style="width: 30%;">Judul Laporan</th>
-                        <th style="width: 20%;">Bencana</th>
+                        <th style="width: 4%;">#</th>
+                        <th style="width: 26%;">Judul Laporan</th>
+                        <th style="width: 18%;">Bencana</th>
                         <th style="width: 12%;">Status</th>
                         <th style="width: 10%;">Berkas</th>
-                        <th style="width: 13%;">Diperbarui</th>
-                        <th style="width: 10%;" class="text-end">Aksi</th>
+                        <th style="width: 11%;">Diperbarui</th>
+                        <th style="width: 16%;" class="text-end">Aksi</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -74,6 +78,8 @@
                         <td>
                             <a th:href="@{/petugas/laporan/{id}(id=${lap.id})}" class="fw-semibold text-decoration-none text-dark d-block"
                                th:text="${lap.judul}">Judul Laporan</a>
+                            <small class="text-muted d-block" th:if="${lap.lokasi != null}"
+                                   th:text="${lap.lokasi}">Lokasi</small>
                             <small class="text-muted" th:if="${lap.isi != null}"
                                    th:text="${#strings.abbreviate(lap.isi, 60)}">Deskripsi singkat...</small>
                         </td>
@@ -82,9 +88,7 @@
                             <div class="small fw-medium" th:text="${lap.bencana != null ? lap.bencana.nama : '-'}">Nama Bencana</div>
                         </td>
                         <td>
-                            <span th:if="${lap.status == 'draft'}" class="badge text-bg-secondary">Draft</span>
-                            <span th:if="${lap.status == 'diajukan'}" class="badge text-bg-primary">Diajukan</span>
-                            <span th:if="${lap.status == 'diverifikasi'}" class="badge text-bg-success">Diverifikasi</span>
+                            <th:block th:replace="~{fragments/status-badge :: laporan(${lap.status != null ? lap.status.toLowerCase() : ''})}"></th:block>
                         </td>
                         <td>
                             <span class="badge bg-light text-dark border" th:text="${jumlahDokumentasi[lap.id] + ' file'}">0 file</span>
@@ -99,6 +103,9 @@
                                 </a>
                                 <a th:if="${lap.isDraft()}" th:href="@{/petugas/laporan/{id}/edit(id=${lap.id})}" class="btn btn-outline-secondary" title="Edit Draft">
                                     Edit
+                                </a>
+                                <a th:href="@{/petugas/kebutuhan(laporanId=${lap.id})}" class="btn btn-outline-secondary" title="Kebutuhan Bantuan">
+                                    Kebutuhan
                                 </a>
                             </div>
                         </td>

@@ -11,8 +11,9 @@
             <p><a th:href="@{/petugas/dokumentasi}">&larr; Semua dokumentasi</a></p>
             <h3 th:text="${laporan.judul}">Judul</h3>
             <p>
-                Status: <span class="badge text-bg-secondary" th:text="${laporan.status}">DRAFT</span>
-                &middot; <span th:text="${laporan.lokasi}">Lokasi</span>
+                Status: <th:block th:replace="~{fragments/status-badge :: laporan(${laporan.status != null ? laporan.status.toLowerCase() : ''})}"></th:block>
+                <span th:if="${laporan.lokasi != null}">&middot; <span th:text="${laporan.lokasi}">Lokasi</span></span>
+                &middot; <a th:href="@{/petugas/laporan/{id}(id=${laporan.id})}">Lihat detail laporan</a>
             </p>
 
             <div th:if="${sukses}" class="alert alert-success" th:text="${sukses}"></div>
@@ -38,7 +39,7 @@
                 </div>
             </div>
             <div class="alert alert-warning" th:unless="${laporan.draft}">
-                Laporan sudah terkirim. File masih bisa dilihat, tetapi tidak bisa diunggah atau dihapus.
+                Laporan sudah tidak berstatus draft. File masih bisa dilihat, tetapi tidak bisa diunggah atau dihapus.
             </div>
 
             <h5>Daftar file</h5>
