@@ -1,0 +1,23 @@
+.assistant-page { max-width: 1100px; }
+.assistant-shell { background:#fff; border:1px solid #e7ebf2; border-radius:18px; box-shadow:0 10px 35px rgba(23,36,59,.06); overflow:hidden; max-width:920px; margin:0 auto; }
+.assistant-top { display:flex; align-items:center; gap:12px; padding:18px 22px; border-bottom:1px solid #edf0f5; }
+.assistant-avatar { width:42px;height:42px;border-radius:13px;background:#eaf1ff;color:#2456bd;display:grid;place-items:center; }
+.assistant-top strong,.assistant-top span { display:block; }
+.assistant-top strong { color:#17243b;font-size:14px; }
+.assistant-top span { color:#7b8798;font-size:12px;margin-top:3px; }
+.assistant-top span b { display:inline-block;width:7px;height:7px;background:#22c55e;border-radius:50%;margin-right:4px; }
+.assistant-tag { margin-left:auto;padding:6px 9px;border-radius:20px;background:#f1f5fb;color:#52627a!important;font-size:10px!important;font-weight:700;letter-spacing:.06em; }
+.chat-messages { height:440px;overflow-y:auto;padding:24px;background:#fbfcfe;display:flex;flex-direction:column;gap:16px; }
+.message { display:flex; width:100%; }.user-message { justify-content:flex-end; }
+.bubble { max-width:min(78%,650px);padding:12px 15px;border-radius:15px;background:#eef2f7;color:#273449;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+.user-message .bubble { background:#1d3b68;color:#fff;border-bottom-right-radius:4px; }
+.assistant-message .bubble { border-bottom-left-radius:4px; }
+.suggestions { display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px 4px; }
+.suggestions button { border:1px solid #dce4ef;background:#fff;color:#385477;border-radius:20px;padding:8px 12px;font-size:12px; }
+.suggestions button:hover { background:#f2f6fc; }
+.chat-compose { display:flex;align-items:flex-end;gap:10px;margin:12px 20px 0;padding:10px 10px 10px 15px;border:1px solid #dce3ed;border-radius:14px;background:#fff; }
+.chat-compose textarea { flex:1;resize:none;border:0;outline:0;max-height:120px;font:inherit;font-size:14px;padding:7px 0; }
+.chat-compose button { width:40px;height:40px;border:0;border-radius:11px;background:#2456bd;color:#fff;display:grid;place-items:center; }
+.chat-compose button:disabled { opacity:.55; }
+.assistant-note { text-align:center;color:#929cac;font-size:11px;padding:10px 16px 15px;margin:0; }
+@media(max-width:600px){.chat-messages{height:55vh;padding:16px}.bubble{max-width:90%}.assistant-tag{display:none}.suggestions{padding-inline:12px}.chat-compose{margin-inline:12px}}

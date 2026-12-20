@@ -34,4 +34,9 @@ public class DashboardController {
     public String petugasDashboard() {
         return "petugas/dashboard";
     }
+
+    @GetMapping("/petugas/assistant")
+    public String petugasAssistant() {
+        return "petugas/assistant";
+    }
 }

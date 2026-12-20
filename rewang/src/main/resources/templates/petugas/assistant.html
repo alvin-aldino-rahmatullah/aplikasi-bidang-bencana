@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('REWANG Assistant')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar-petugas :: sidebar('assistant')}"></aside>
+    <div class="content">
+        <header th:replace="~{fragments/base :: topbar}"></header>
+        <main class="page-content assistant-page">
+            <div class="page-heading"><div><h1>REWANG Assistant</h1><p>Asisten AI untuk membantu pekerjaan dan penggunaan aplikasi petugas.</p></div></div>
+            <section class="assistant-shell">
+                <div class="assistant-top">
+                    <div class="assistant-avatar"><i data-lucide="bot"></i></div>
+                    <div><strong>REWANG AI</strong><span><b></b> Asisten petugas</span></div>
+                    <span class="assistant-tag">AI ASSISTANT</span>
+                </div>
+                <div id="chatMessages" class="chat-messages" aria-live="polite">
+                    <div class="message assistant-message"><div class="bubble">Halo! Saya REWANG Assistant. Ada yang bisa saya bantu? Kamu bisa bertanya tentang cara membuat laporan bencana, mengunggah dokumentasi, atau melihat feedback dari admin.</div></div>
+                </div>
+                <div class="suggestions" id="suggestions">
+                    <button type="button" data-prompt="Bagaimana cara membuat laporan bencana?">Cara membuat laporan</button>
+                    <button type="button" data-prompt="Bagaimana cara mengunggah dokumentasi?">Unggah dokumentasi</button>
+                    <button type="button" data-prompt="Apa yang harus dilakukan setelah laporan dikirim?">Setelah laporan dikirim</button>
+                </div>
+                <form id="chatForm" class="chat-compose">
+                    <textarea id="messageInput" rows="1" maxlength="4000" placeholder="Tulis pertanyaan kamu di sini..." required></textarea>
+                    <button id="sendButton" type="submit" aria-label="Kirim pesan"><i data-lucide="send"></i></button>
+                </form>
+                <p class="assistant-note">Jawaban AI dapat keliru. Periksa kembali informasi penting melalui prosedur dan menu resmi REWANG.</p>
+            </section>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/base :: scripts}"></th:block>
+<script th:src="@{/js/assistant.js}"></script>
+</body>
+</html>
