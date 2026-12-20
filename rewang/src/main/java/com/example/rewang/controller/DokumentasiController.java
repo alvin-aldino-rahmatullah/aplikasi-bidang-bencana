@@ -1,4 +1,3 @@
-
 package com.example.rewang.controller;
 
 import com.example.rewang.entity.Bencana;
@@ -109,6 +108,24 @@ public class DokumentasiController {
             return "redirect:/petugas/dokumentasi";
         }
 
+        if (judul.trim().length() > 200 || lokasi.trim().length() > 255) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Judul maksimal 200 karakter dan lokasi maksimal 255 karakter."
+            );
+
+            return "redirect:/petugas/dokumentasi";
+        }
+
+        if (deskripsi != null && deskripsi.trim().length() > 5000) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Deskripsi tidak boleh lebih dari 5000 karakter."
+            );
+
+            return "redirect:/petugas/dokumentasi";
+        }
+
         Bencana bencana = bencanaRepository.findById(bencanaId).orElse(null);
 
         if (bencana == null) {
@@ -135,7 +152,7 @@ public class DokumentasiController {
 
         LocalDateTime now = LocalDateTime.now();
 
-        // Menggabungkan informasi ke dalam kolom isi
+        // Kolom isi di database wajib terisi, jadi informasi tetap digabung ke sini
         String isi = "Lokasi kejadian: " + lokasi.trim()
                 + "\nWaktu kejadian: " + waktu
                 + "\n\nDeskripsi: "
@@ -147,6 +164,9 @@ public class DokumentasiController {
         laporan.setBencana(bencana);
         laporan.setJudul(judul.trim());
         laporan.setIsi(isi);
+        laporan.setLokasi(lokasi.trim());
+        laporan.setWaktuKejadian(waktu);
+        laporan.setDeskripsi(deskripsi == null || deskripsi.isBlank() ? null : deskripsi.trim());
         laporan.setStatus(Laporan.STATUS_DRAFT);
         laporan.setCreatedAt(now);
         laporan.setUpdatedAt(now);
@@ -277,6 +297,13 @@ public class DokumentasiController {
             @PathVariable Integer dokId) {
 
         User user = currentUserService.requireUser(authentication);
+
+        // Pastikan laporan milik petugas yang login sebelum mencari berkasnya.
+        dokumentasiStorageService
+                .laporanMilik(user, laporanId)
+                .orElseThrow(
+                        () -> new IllegalArgumentException("Laporan tidak ditemukan.")
+                );
 
         var dokumen = dokumentasiStorageService
                 .daftar(laporanId)
