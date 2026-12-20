@@ -21,13 +21,10 @@
                     <form th:action="@{/petugas/dokumentasi/laporan-draft}" method="post" class="row g-3">
                         <div class="col-md-4">
                             <label class="form-label">Nama Bencana</label>
-                            <select name="bencanaId" class="form-select" required>
-                                <option value="" disabled selected>Pilih nama bencana</option>
-                                <option th:each="b : ${bencanaList}" th:value="${b.id}" th:text="${b.nama}"></option>
-                            </select>
+                            <input type="text" name="namaBencana" class="form-control" required maxlength="150" placeholder="Contoh: Banjir Bandang">
                         </div>
                         <div class="col-md-8">
-                            <label class="form-label">Judul</label>
+                            <label class="form-label">Judul Laporan</label>
                             <input type="text" name="judul" class="form-control" required maxlength="200">
                         </div>
                         <div class="col-md-6">
@@ -57,7 +54,7 @@
                 <table class="table table-striped align-middle">
                     <thead>
                     <tr>
-                        <th>Judul</th>
+                        <th>Judul Laporan</th>
                         <th>Status</th>
                         <th>Jumlah file</th>
                         <th></th>

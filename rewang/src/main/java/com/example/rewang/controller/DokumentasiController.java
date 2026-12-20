@@ -88,7 +88,7 @@ public class DokumentasiController {
     @PostMapping("/laporan-draft")
     public String buatDraft(
             Authentication authentication,
-            @RequestParam Integer bencanaId,
+            @RequestParam String namaBencana,
             @RequestParam String judul,
             @RequestParam String lokasi,
             @RequestParam String waktuKejadian,
@@ -97,24 +97,14 @@ public class DokumentasiController {
 
         User user = currentUserService.requireUser(authentication);
 
-        if (judul == null || judul.isBlank()
+        if (namaBencana == null || namaBencana.isBlank()
+                || judul == null || judul.isBlank()
                 || lokasi == null || lokasi.isBlank()
                 || waktuKejadian == null || waktuKejadian.isBlank()) {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "Judul, lokasi, dan waktu kejadian wajib diisi."
-            );
-
-            return "redirect:/petugas/dokumentasi";
-        }
-
-        Bencana bencana = bencanaRepository.findById(bencanaId).orElse(null);
-
-        if (bencana == null) {
-            redirectAttributes.addFlashAttribute(
-                    "error",
-                    "Jenis bencana tidak valid."
+                    "Nama bencana, judul, lokasi, dan waktu kejadian wajib diisi."
             );
 
             return "redirect:/petugas/dokumentasi";
@@ -132,6 +122,17 @@ public class DokumentasiController {
 
             return "redirect:/petugas/dokumentasi";
         }
+
+        String namaBersih = namaBencana.trim();
+        Bencana bencana = bencanaRepository.findFirstByNamaIgnoreCase(namaBersih)
+                .orElseGet(() -> {
+                    Bencana baru = new Bencana();
+                    baru.setNama(namaBersih);
+                    baru.setJenis(namaBersih.toLowerCase());
+                    baru.setLokasi(lokasi.trim());
+                    baru.setTanggalKejadian(waktu.toLocalDate());
+                    return bencanaRepository.save(baru);
+                });
 
         LocalDateTime now = LocalDateTime.now();
 
