@@ -1,94 +1,22 @@
-
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-
 <body>
 
-<aside th:fragment="sidebar(active)" class="sidebar">
-
-    <div class="sidebar-header">
-
-        <div class="fw-bold fs-5">
-            REWANG
-        </div>
-
-        <small class="text-secondary">
-            Admin
-        </small>
-
-    </div>
-
-    <nav class="nav flex-column mt-2">
-
-        <!-- DASHBOARD -->
-
-        <a class="nav-link"
-           th:classappend="${active == 'dashboard'} ? 'active'"
-           th:href="@{/admin/dashboard}">
-
-            <i class="bi bi-grid me-2"></i>
-            Dashboard
-
+<aside th:fragment="sidebar(active)" class="sidebar" aria-label="Menu Admin">
+    <nav class="nav flex-column">
+        <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/admin/dashboard}" title="Dashboard">
+            <span>Dashboard</span>
         </a>
-
-        <!-- KELOLA USER -->
-
-        <a class="nav-link"
-           th:classappend="${active == 'user'} ? 'active'"
-           th:href="@{/admin/user}">
-
-            <i class="bi bi-people me-2"></i>
-            Kelola User
-
+        <a class="nav-link" th:classappend="${active == 'user'} ? 'active'" th:href="@{/admin/user}" title="Kelola User">
+            <span>Kelola User</span>
         </a>
-
-        <!-- LAPORAN BENCANA -->
-
-        <a class="nav-link"
-           th:classappend="${active == 'laporan'} ? 'active'"
-           th:href="@{/admin/laporan}">
-
-            <i class="bi bi-clipboard-data me-2"></i>
-            Laporan Bencana
-
+        <a class="nav-link" th:classappend="${active == 'laporan'} ? 'active'" th:href="@{/admin/laporan}" title="Laporan">
+            <span>Laporan</span>
         </a>
-
-        <!-- LOGISTIK -->
-
-        <a class="nav-link"
-           th:classappend="${active == 'logistik' or active == 'barang'} ? 'active'"
-           th:href="@{/admin/barang}">
-
-            <i class="bi bi-box-seam me-2"></i>
-            Logistik
-
+        <a class="nav-link" th:classappend="${active == 'logistik' or active == 'barang'} ? 'active'" th:href="@{/admin/barang}" title="Logistik">
+            <span>Logistik</span>
         </a>
-
     </nav>
-
-    <!-- LOGOUT -->
-
-    <div class="sidebar-footer">
-
-        <form th:action="@{/logout}"
-              method="post">
-
-            <input type="hidden"
-                   th:name="${_csrf.parameterName}"
-                   th:value="${_csrf.token}">
-
-            <button type="submit"
-                    class="btn btn-outline-light btn-sm w-100">
-
-                <i class="bi bi-box-arrow-right me-2"></i>
-                Logout
-
-            </button>
-
-        </form>
-
-    </div>
-
 </aside>
 
 </body>

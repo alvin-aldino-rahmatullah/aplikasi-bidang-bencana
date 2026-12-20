@@ -1,64 +1,28 @@
-
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<aside th:fragment="sidebar(active)" class="sidebar">
-
-    <div class="sidebar-header">
-        REWANG
-        <small class="text-secondary">Petugas</small>
-    </div>
-
-    <nav class="nav flex-column mt-2">
-
-        <a class="nav-link"
-           th:classappend="${active == 'dashboard'} ? 'active'"
-           th:href="@{/petugas/dashboard}">
-            Dashboard
+<aside th:fragment="sidebar(active)" class="sidebar" aria-label="Menu Petugas">
+    <nav class="nav flex-column">
+        <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/petugas/dashboard}" title="Dashboard">
+            <span>Dashboard</span>
         </a>
-
-        <a class="nav-link"
-           th:classappend="${active == 'laporan'} ? 'active'"
-           th:href="@{/petugas/laporan}">
-            Laporan Bencana
+        <a class="nav-link" th:classappend="${active == 'laporan'} ? 'active'" th:href="@{/petugas/laporan}" title="Laporan">
+            <span>Laporan</span>
         </a>
-
-        <a class="nav-link"
-           th:classappend="${active == 'kebutuhan'} ? 'active'"
-           th:href="@{/petugas/kebutuhan}">
-            Kebutuhan Bantuan
+        <a class="nav-link" th:classappend="${active == 'kebutuhan'} ? 'active'" th:href="@{/petugas/kebutuhan}" title="Kebutuhan">
+            <span>Kebutuhan</span>
         </a>
-
-        <a class="nav-link"
-           th:classappend="${active == 'dokumentasi'} ? 'active'"
-           th:href="@{/petugas/dokumentasi}">
-            Dokumentasi
+        <a class="nav-link" th:classappend="${active == 'dokumentasi'} ? 'active'" th:href="@{/petugas/dokumentasi}" title="Dokumentasi">
+            <span>Dokumentasi</span>
         </a>
-
-        <a class="nav-link"
-           th:classappend="${active == 'feedback'} ? 'active'"
-           th:href="@{/petugas/feedback}">
-            Feedback
+        <a class="nav-link" th:classappend="${active == 'feedback'} ? 'active'" th:href="@{/petugas/feedback}" title="Feedback">
+            <span>Feedback</span>
         </a>
-
-        <a class="nav-link"
-           th:classappend="${active == 'assistant'} ? 'active'"
-           th:href="@{/petugas/assistant}">
-            <i data-lucide="bot" class="me-2" style="width:16px;height:16px;vertical-align:-3px"></i>
-            AI Assistant
+        <a class="nav-link" th:classappend="${active == 'assistant'} ? 'active'" th:href="@{/petugas/assistant}" title="AI Assistant">
+            <span>AI Assistant</span>
         </a>
-
     </nav>
-
-    <div class="sidebar-footer">
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="btn btn-outline-light btn-sm w-100">
-                Logout
-            </button>
-        </form>
-    </div>
-
 </aside>
 
 </body>

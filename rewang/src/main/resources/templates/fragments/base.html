@@ -15,7 +15,12 @@
 <body>
 
 <header th:fragment="topbar" class="topbar">
-    <button id="sidebarToggle" class="btn btn-outline-secondary btn-sm" type="button">&#9776;</button>
+    <a class="brand" href="#"><span class="mark"><i></i></span>REWANG</a>
+    <form th:action="@{/logout}" method="post" class="ms-auto m-0">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit" class="out">Logout</button>
+    </form>
+    <span class="av" aria-hidden="true"></span>
 </header>
 
 <th:block th:fragment="scripts">

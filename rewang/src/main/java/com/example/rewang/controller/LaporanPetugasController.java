@@ -4,8 +4,12 @@ import com.example.rewang.entity.Bencana;
 import com.example.rewang.entity.Dokumentasi;
 import com.example.rewang.entity.Feedback;
 import com.example.rewang.entity.Laporan;
+import com.example.rewang.entity.Barang;
+import com.example.rewang.entity.KebutuhanBantuan;
 import com.example.rewang.entity.User;
 import com.example.rewang.repository.BencanaRepository;
+import com.example.rewang.repository.BarangRepository;
+import com.example.rewang.repository.KebutuhanBantuanRepository;
 import com.example.rewang.repository.DokumentasiRepository;
 import com.example.rewang.repository.FeedbackRepository;
 import com.example.rewang.repository.LaporanRepository;
@@ -17,6 +21,7 @@ import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -38,6 +43,8 @@ public class LaporanPetugasController {
     private final CurrentUserService currentUserService;
     private final LaporanRepository laporanRepository;
     private final BencanaRepository bencanaRepository;
+    private final BarangRepository barangRepository;
+    private final KebutuhanBantuanRepository kebutuhanBantuanRepository;
     private final DokumentasiRepository dokumentasiRepository;
     private final FeedbackRepository feedbackRepository;
     private final DokumentasiStorageService dokumentasiStorageService;
@@ -46,12 +53,16 @@ public class LaporanPetugasController {
             CurrentUserService currentUserService,
             LaporanRepository laporanRepository,
             BencanaRepository bencanaRepository,
+            BarangRepository barangRepository,
+            KebutuhanBantuanRepository kebutuhanBantuanRepository,
             DokumentasiRepository dokumentasiRepository,
             FeedbackRepository feedbackRepository,
             DokumentasiStorageService dokumentasiStorageService) {
         this.currentUserService = currentUserService;
         this.laporanRepository = laporanRepository;
         this.bencanaRepository = bencanaRepository;
+        this.barangRepository = barangRepository;
+        this.kebutuhanBantuanRepository = kebutuhanBantuanRepository;
         this.dokumentasiRepository = dokumentasiRepository;
         this.feedbackRepository = feedbackRepository;
         this.dokumentasiStorageService = dokumentasiStorageService;
@@ -90,6 +101,7 @@ public class LaporanPetugasController {
     @GetMapping("/buat")
     public String buatForm(Model model) {
         model.addAttribute("bencanaList", bencanaRepository.findAllByOrderByNamaAsc());
+        model.addAttribute("barangList", barangRepository.findAll());
         return "petugas/laporan/buat";
     }
 
@@ -104,6 +116,10 @@ public class LaporanPetugasController {
             @RequestParam(required = false) String waktuKejadian,
             @RequestParam(required = false) String deskripsi,
             @RequestParam(defaultValue = "draft") String aksi,
+            @RequestParam(value = "dokumentasi", required = false) List<MultipartFile> dokumentasi,
+            @RequestParam(value = "barangId", required = false) List<Integer> barangIds,
+            @RequestParam(value = "jumlahDiminta", required = false) List<Integer> jumlahDiminta,
+            @RequestParam(value = "catatanBarang", required = false) List<String> catatanBarang,
             RedirectAttributes redirectAttributes) {
 
         User user = currentUserService.requireUser(authentication);
@@ -141,16 +157,61 @@ public class LaporanPetugasController {
         laporan.setLokasi(lokasi.trim());
         laporan.setWaktuKejadian(parseWaktu(waktuKejadian));
         laporan.setDeskripsi(bersihkan(deskripsi));
-        laporan.setStatus(ajukan ? Laporan.STATUS_TERKIRIM : Laporan.STATUS_DRAFT);
+        // Simpan sebagai draft dahulu agar dokumentasi dapat divalidasi dan diunggah.
+        laporan.setStatus(Laporan.STATUS_DRAFT);
         laporan.setCreatedAt(now);
         laporan.setUpdatedAt(now);
 
         laporan = laporanRepository.save(laporan);
 
+        // Simpan dokumentasi yang dipilih saat membuat laporan.
+        if (dokumentasi != null) {
+            try {
+                for (MultipartFile file : dokumentasi) {
+                    if (file != null && !file.isEmpty()) {
+                        dokumentasiStorageService.unggah(laporan, user, file);
+                    }
+                }
+            } catch (IllegalArgumentException | IllegalStateException | IOException ex) {
+                redirectAttributes.addFlashAttribute("error", "Laporan tersimpan sebagai draft, tetapi dokumentasi gagal diunggah: " + ex.getMessage());
+                return "redirect:/petugas/laporan/" + laporan.getId();
+            }
+        }
+
+        // Simpan beberapa kebutuhan barang sekaligus.
+        if (barangIds != null && jumlahDiminta != null) {
+            for (int i = 0; i < Math.min(barangIds.size(), jumlahDiminta.size()); i++) {
+                Integer barangId = barangIds.get(i);
+                Integer jumlah = jumlahDiminta.get(i);
+                if (barangId == null && jumlah == null) continue;
+                if (barangId == null || jumlah == null || jumlah < 1 || jumlah > 1000000) {
+                    redirectAttributes.addFlashAttribute("error", "Laporan tersimpan, tetapi ada kebutuhan barang dengan data tidak valid. Silakan tambahkan ulang melalui menu Kebutuhan Bantuan.");
+                    return "redirect:/petugas/laporan/" + laporan.getId();
+                }
+                Barang barang = barangRepository.findById(barangId).orElse(null);
+                if (barang == null) {
+                    redirectAttributes.addFlashAttribute("error", "Laporan tersimpan, tetapi salah satu barang tidak ditemukan.");
+                    return "redirect:/petugas/laporan/" + laporan.getId();
+                }
+                KebutuhanBantuan kebutuhan = new KebutuhanBantuan();
+                kebutuhan.setLaporan(laporan);
+                kebutuhan.setBarang(barang);
+                kebutuhan.setJumlahDiminta(jumlah);
+                kebutuhan.setJumlahDisetujui(0);
+                kebutuhan.setStatus("menunggu");
+                String catatan = catatanBarang != null && i < catatanBarang.size() ? catatanBarang.get(i) : null;
+                kebutuhan.setCatatan(catatan == null || catatan.isBlank() ? null : catatan.trim());
+                kebutuhanBantuanRepository.save(kebutuhan);
+            }
+        }
+
         if (ajukan) {
-            redirectAttributes.addFlashAttribute("sukses", "Laporan bencana berhasil dibuat dan diajukan ke Admin.");
+            laporan.setStatus(Laporan.STATUS_TERKIRIM);
+            laporan.setUpdatedAt(LocalDateTime.now());
+            laporanRepository.save(laporan);
+            redirectAttributes.addFlashAttribute("sukses", "Laporan, dokumentasi, dan kebutuhan berhasil dibuat serta diajukan ke Admin.");
         } else {
-            redirectAttributes.addFlashAttribute("sukses", "Laporan bencana berhasil disimpan sebagai draft.");
+            redirectAttributes.addFlashAttribute("sukses", "Laporan draft berhasil disimpan beserta dokumentasi dan kebutuhan barang.");
         }
 
         return "redirect:/petugas/laporan/" + laporan.getId();

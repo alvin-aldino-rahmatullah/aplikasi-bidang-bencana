@@ -4,86 +4,142 @@
 <body>
 <div class="layout">
     <aside th:replace="~{fragments/sidebar-petugas :: sidebar('laporan')}"></aside>
-
     <div class="content">
         <header th:replace="~{fragments/base :: topbar}"></header>
-        <main class="p-4">
-            <div class="mb-4">
-                <a th:href="@{/petugas/laporan}" class="btn btn-outline-secondary btn-sm mb-2">&larr; Kembali ke Daftar Laporan</a>
-                <h3>Buat Laporan Bencana</h3>
-                <p class="text-muted">Laporkan kejadian bencana baru. Anda dapat menyimpannya sebagai draft terlebih dahulu atau langsung mengajukannya ke Admin.</p>
-            </div>
-
-            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-                <span th:text="${error}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4">
-                    <form th:action="@{/petugas/laporan/buat}" method="post" class="row g-3">
-                        <div class="col-md-12">
-                            <label for="bencanaId" class="form-label fw-semibold">Kejadian Bencana <span class="text-danger">*</span></label>
-                            <select id="bencanaId" name="bencanaId" class="form-select" required>
-                                <option value="" disabled selected>-- Pilih Kejadian Bencana --</option>
-                                <option th:each="b : ${bencanaList}" th:value="${b.id}"
-                                        th:text="${b.nama + ' (' + b.jenis + ' - ' + b.lokasi + ')'}">
-                                    Bencana (Jenis - Lokasi)
-                                </option>
-                            </select>
-                            <div class="form-text">Pilih data kejadian bencana yang sesuai dengan laporan Anda.</div>
-                        </div>
-
-                        <div class="col-md-12">
-                            <label for="judul" class="form-label fw-semibold">Judul Laporan <span class="text-danger">*</span></label>
-                            <input type="text" id="judul" name="judul" class="form-control"
-                                   placeholder="Contoh: Laporan Dampak Banjir di Wilayah Karanganyar"
-                                   required maxlength="200">
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="lokasi" class="form-label fw-semibold">Lokasi Kejadian <span class="text-danger">*</span></label>
-                            <input type="text" id="lokasi" name="lokasi" class="form-control"
-                                   placeholder="Contoh: Desa Karanganyar, Kec. Sumbang, Kab. Banyumas"
-                                   required maxlength="255">
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="waktuKejadian" class="form-label fw-semibold">Waktu Kejadian <span class="text-danger">*</span></label>
-                            <input type="datetime-local" id="waktuKejadian" name="waktuKejadian" class="form-control" required>
-                        </div>
-
-                        <div class="col-md-12">
-                            <label for="isi" class="form-label fw-semibold">Isi Laporan / Keterangan Kejadian <span class="text-danger">*</span></label>
-                            <textarea id="isi" name="isi" class="form-control" rows="8"
-                                      placeholder="Tuliskan detail kronologi, dampak kerusakan, jumlah korban terdampak, kondisi terkini, serta kebutuhan mendesak di lokasi bencana..."
-                                      required></textarea>
-                        </div>
-
-                        <div class="col-md-12">
-                            <label for="deskripsi" class="form-label fw-semibold">Deskripsi Tambahan <span class="text-muted fw-normal">(opsional)</span></label>
-                            <textarea id="deskripsi" name="deskripsi" class="form-control" rows="3" maxlength="5000"
-                                      placeholder="Informasi pelengkap, misalnya akses jalan, kondisi cuaca, atau kontak warga setempat..."></textarea>
-                        </div>
-
-                        <div class="col-12 d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
-                            <a th:href="@{/petugas/laporan}" class="btn btn-outline-secondary">Batal</a>
-                            <div class="d-flex gap-2">
-                                <button type="submit" name="aksi" value="draft" class="btn btn-secondary">
-                                    Simpan sebagai Draft
-                                </button>
-                                <button type="submit" name="aksi" value="ajukan" class="btn btn-primary">
-                                    Kirim &amp; Ajukan ke Admin
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+        <main class="page-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                <div>
+                    <a th:href="@{/petugas/laporan}" class="text-decoration-none small text-muted">← Kembali ke daftar laporan</a>
+                    <div class="mt-3"><span class="badge rounded-pill text-bg-dark px-3 py-2">REWANG / LAPORAN</span></div>
+                    <h1 class="fw-bold mt-2 mb-1">Buat Laporan Bencana</h1>
+                    <p class="text-secondary mb-0">Lengkapi kejadian, dokumentasi, dan daftar kebutuhan bantuan dalam satu pengajuan.</p>
+                </div>
+                <div class="rounded-4 p-3 bg-dark text-white" style="min-width:190px">
+                    <div class="small text-white-50">Formulir petugas</div>
+                    <div class="fw-semibold fs-5">Laporan baru <span style="color:#c8f169">●</span></div>
                 </div>
             </div>
+
+            <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+            <form th:action="@{/petugas/laporan/buat}" method="post" enctype="multipart/form-data" id="formLaporan">
+                <section class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <span class="rounded-3 bg-dark text-white d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px">01</span>
+                            <div><h4 class="mb-0 fw-bold">Informasi kejadian</h4><small class="text-secondary">Informasi dasar mengenai bencana yang dilaporkan.</small></div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="bencanaId" class="form-label fw-semibold">Kejadian bencana <span class="text-danger">*</span></label>
+                                <select id="bencanaId" name="bencanaId" class="form-select form-select-lg" required>
+                                    <option value="" disabled selected>-- Pilih kejadian bencana --</option>
+                                    <option th:each="b : ${bencanaList}" th:value="${b.id}" th:text="${b.nama + ' (' + b.jenis + ' - ' + b.lokasi + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="judul" class="form-label fw-semibold">Judul laporan <span class="text-danger">*</span></label>
+                                <input type="text" id="judul" name="judul" class="form-control form-control-lg" placeholder="Contoh: Banjir merendam permukiman Desa Karanganyar" required maxlength="200">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="lokasi" class="form-label fw-semibold">Lokasi kejadian <span class="text-danger">*</span></label>
+                                <input type="text" id="lokasi" name="lokasi" class="form-control" placeholder="Desa, kecamatan, kabupaten" required maxlength="255">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="waktuKejadian" class="form-label fw-semibold">Waktu kejadian <span class="text-danger">*</span></label>
+                                <input type="datetime-local" id="waktuKejadian" name="waktuKejadian" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="isi" class="form-label fw-semibold">Kronologi dan kondisi di lokasi <span class="text-danger">*</span></label>
+                                <textarea id="isi" name="isi" class="form-control" rows="5" placeholder="Jelaskan kronologi, dampak, jumlah warga terdampak, kondisi terkini, dan kebutuhan mendesak..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label for="deskripsi" class="form-label fw-semibold">Informasi tambahan <span class="text-secondary fw-normal">(opsional)</span></label>
+                                <textarea id="deskripsi" name="deskripsi" class="form-control" rows="3" maxlength="5000" placeholder="Akses jalan, kondisi cuaca, titik pengungsian, atau informasi lain..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <span class="rounded-3 bg-dark text-white d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px">02</span>
+                            <div><h4 class="mb-0 fw-bold">Dokumentasi kejadian</h4><small class="text-secondary">Unggah foto kondisi di lokasi atau dokumen pendukung.</small></div>
+                        </div>
+                        <div class="rounded-4 p-4 mt-3" style="border:2px dashed #cbd5c0;background:#f8faf5">
+                            <label for="dokumentasi" class="form-label fw-semibold">Pilih file dokumentasi</label>
+                            <input type="file" id="dokumentasi" name="dokumentasi" class="form-control" accept=".jpg,.jpeg,.png,.pdf" multiple>
+                            <div class="form-text mt-2">Format JPG, PNG, atau PDF. Maksimal 5 MB per file. Bisa pilih beberapa file sekaligus.</div>
+                            <div id="filePreview" class="small mt-3 text-secondary">Belum ada file dipilih.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="rounded-3 bg-dark text-white d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px">03</span>
+                                <div><h4 class="mb-0 fw-bold">Kebutuhan bantuan</h4><small class="text-secondary">Masukkan barang dan jumlah yang dibutuhkan di lokasi.</small></div>
+                            </div>
+                            <button type="button" class="btn btn-dark rounded-pill px-3" id="tambahBarang">＋ Tambah barang</button>
+                        </div>
+                        <div class="alert rounded-3 mt-3" style="background:#f2f7e8;border:1px solid #dce9c7;color:#45552e">
+                            Jumlah yang diminta akan diperiksa Admin. Admin dapat menyetujui sebagian atau seluruh jumlah.
+                        </div>
+                        <div id="daftarBarang" class="d-grid gap-3">
+                            <div class="item-barang rounded-4 p-3 p-md-4" style="background:#f7f8f5;border:1px solid #e7e9e2">
+                                <div class="d-flex justify-content-between align-items-center mb-3"><strong>Barang 1</strong><button type="button" class="btn btn-sm btn-link text-danger hapus-barang d-none">Hapus</button></div>
+                                <div class="row g-3">
+                                    <div class="col-md-6"><label class="form-label fw-semibold">Nama barang</label><select name="barangId" class="form-select"><option value="">-- Pilih barang --</option><option th:each="b : ${barangList}" th:value="${b.id}" th:text="${b.namaBarang + ' (' + b.satuan + ')'}"></option></select></div>
+                                    <div class="col-md-3"><label class="form-label fw-semibold">Jumlah dibutuhkan</label><input type="number" name="jumlahDiminta" class="form-control" min="1" max="1000000" placeholder="Contoh: 50"></div>
+                                    <div class="col-md-3"><label class="form-label fw-semibold">Catatan</label><input type="text" name="catatanBarang" class="form-control" maxlength="500" placeholder="Untuk 20 keluarga"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="small text-secondary mt-3">Jika belum mengetahui kebutuhan barang, bagian ini boleh dikosongkan dan ditambahkan kemudian.</div>
+                    </div>
+                </section>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+                    <a th:href="@{/petugas/laporan}" class="btn btn-outline-secondary rounded-pill px-4">Batal</a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" name="aksi" value="draft" class="btn btn-outline-dark rounded-pill px-4">Simpan draft</button>
+                        <button type="submit" name="aksi" value="ajukan" class="btn btn-dark rounded-pill px-4">Kirim laporan ke Admin <span style="color:#c8f169">↗</span></button>
+                    </div>
+                </div>
+            </form>
         </main>
     </div>
 </div>
-
 <th:block th:replace="~{fragments/base :: scripts}"></th:block>
+<script>
+(() => {
+    const list = document.getElementById('daftarBarang');
+    const add = document.getElementById('tambahBarang');
+    const files = document.getElementById('dokumentasi');
+    const preview = document.getElementById('filePreview');
+    const template = list.querySelector('.item-barang');
+    const refresh = () => {
+        [...list.querySelectorAll('.item-barang')].forEach((item, index) => {
+            item.querySelector('strong').textContent = `Barang ${index + 1}`;
+            const remove = item.querySelector('.hapus-barang');
+            remove.classList.toggle('d-none', list.children.length === 1);
+            remove.onclick = () => { item.remove(); refresh(); };
+        });
+    };
+    add.addEventListener('click', () => {
+        const clone = template.cloneNode(true);
+        clone.querySelectorAll('select,input').forEach(el => el.value = '');
+        list.appendChild(clone);
+        refresh();
+    });
+    files.addEventListener('change', () => {
+        const selected = [...files.files];
+        preview.textContent = selected.length ? selected.map(f => `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`).join(' • ') : 'Belum ada file dipilih.';
+    });
+    refresh();
+})();
+</script>
 </body>
 </html>

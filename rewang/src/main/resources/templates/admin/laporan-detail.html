@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/base :: head('Verifikasi Laporan')}"></head>
+
+<body>
+<div class="layout">
+
+    <aside th:replace="~{fragments/sidebar-admin :: sidebar('laporan')}"></aside>
+
+    <div class="content">
+
+        <header th:replace="~{fragments/base :: topbar}"></header>
+
+        <main class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Verifikasi Laporan</h1>
+                    <p th:text="${l.judul}"></p>
+                </div>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/laporan}">Kembali</a>
+            </div>
+
+            <div th:if="${sukses}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${sukses}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- DESKRIPSI BENCANA DARI PETUGAS -->
+            <section class="card p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Deskripsi Bencana</h5>
+                    <span class="badge"
+                          th:classappend="${l.status == 'diverifikasi'} ? 'text-bg-success' :
+                          (${l.status == 'ditolak'} ? 'text-bg-danger' :
+                          (${l.status == 'diajukan'} ? 'text-bg-warning' : 'text-bg-secondary'))"
+                          th:text="${l.status}"></span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-3"><div class="small text-muted">Petugas</div><strong th:text="${l.user != null ? l.user.nama : '-'}"></strong></div>
+                    <div class="col-md-3"><div class="small text-muted">Jenis Bencana</div><strong th:text="${l.bencana != null ? l.bencana.jenis : '-'}"></strong></div>
+                    <div class="col-md-3"><div class="small text-muted">Lokasi</div><strong th:text="${l.bencana != null ? l.bencana.lokasi : l.lokasi}"></strong></div>
+                    <div class="col-md-3"><div class="small text-muted">Waktu Kejadian</div><strong th:text="${l.waktuKejadian != null ? #temporals.format(l.waktuKejadian, 'dd-MM-yyyy HH:mm') : '-'}"></strong></div>
+                    <div class="col-12" th:if="${l.deskripsi != null and !#strings.isEmpty(l.deskripsi)}">
+                        <div class="small text-muted">Deskripsi</div>
+                        <p class="mb-0" style="white-space: pre-line" th:text="${l.deskripsi}"></p>
+                    </div>
+                    <div class="col-12" th:if="${l.isi != null and !#strings.isEmpty(l.isi)}">
+                        <div class="small text-muted">Isi Laporan</div>
+                        <p class="mb-0" style="white-space: pre-line" th:text="${l.isi}"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DETAIL DOKUMENTASI SETIAP LAPORAN -->
+
+            <section class="mb-3">
+
+                <div>
+
+                    <div class="card p-3">
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+
+                            <div>
+                                <h5>Dokumentasi Laporan</h5>
+
+                                <p class="text-muted mb-0">
+                                    <span th:text="${l.judul}"></span>
+                                </p>
+                            </div>
+
+                            <span class="badge text-bg-primary">
+                                Dokumentasi
+                            </span>
+
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(dokumentasi)}"
+                             class="alert alert-warning mb-0">
+
+                            Belum ada dokumentasi yang diunggah oleh petugas.
+
+                        </div>
+
+                        <div th:if="${!#lists.isEmpty(dokumentasi)}"
+                             class="table-responsive">
+
+                            <table class="table table-bordered align-middle">
+
+                                <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama File</th>
+                                    <th>Jenis File</th>
+                                    <th>Keterangan</th>
+                                    <th>Tanggal Upload</th>
+                                    <th>Aksi</th>
+                                </tr>
+                                </thead>
+
+                                <tbody>
+
+                                <tr th:each="d, iter : ${dokumentasi}">
+
+                                    <td th:text="${iter.count}"></td>
+
+                                    <td>
+                                        <i class="bi bi-file-earmark"></i>
+                                        <span th:text="${d.displayName}"></span>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge text-bg-light border"
+                                              th:text="${d.jenisFile}">
+                                        </span>
+                                    </td>
+
+                                    <td th:text="${d.keterangan != null ? d.keterangan : '-'}"></td>
+
+                                    <td th:text="${d.createdAt != null ? #temporals.format(d.createdAt, 'dd-MM-yyyy HH:mm') : '-'}"></td>
+
+                                    <td>
+
+                                        <a class="btn btn-sm btn-primary"
+                                           target="_blank"
+                                           rel="noopener"
+                                           th:href="@{/admin/laporan/{lid}/dokumentasi/{did}(lid=${l.id},did=${d.id})}">
+
+                                            <i class="bi bi-eye"></i>
+                                            Lihat Dokumentasi
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- VERIFIKASI KEBUTUHAN BARANG -->
+
+            <section class="mb-3">
+
+                <div>
+
+                    <div class="card p-3">
+
+                        <div class="mb-3">
+
+                            <h5>Verifikasi Kebutuhan Barang</h5>
+
+                            <p class="text-muted mb-0">
+                                Laporan:
+                                <strong th:text="${l.judul}"></strong>
+                            </p>
+
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(kebutuhan)}"
+                             class="alert alert-warning mb-0">
+
+                            Belum ada permintaan kebutuhan barang dari petugas.
+
+                        </div>
+
+                        <div th:if="${!#lists.isEmpty(kebutuhan)}"
+                             class="table-responsive">
+
+                            <table class="table table-bordered align-middle">
+
+                                <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Barang</th>
+                                    <th>Jumlah Diminta</th>
+                                    <th>Jumlah Disetujui</th>
+                                    <th>Status</th>
+                                    <th>Catatan Admin</th>
+                                    <th>Aksi</th>
+                                </tr>
+                                </thead>
+
+                                <tbody>
+
+                                <tr th:each="k, iter : ${kebutuhan}">
+
+                                    <form method="post"
+                                          th:action="@{/admin/laporan/{lid}/kebutuhan/{kid}/verifikasi(lid=${l.id},kid=${k.id})}">
+
+                                        <td>
+
+                                            <input type="hidden"
+                                                   th:name="${_csrf.parameterName}"
+                                                   th:value="${_csrf.token}">
+
+                                            <span th:text="${iter.count}"></span>
+
+                                        </td>
+
+                                        <td>
+
+                                            <strong th:text="${k.barang.namaBarang}"></strong>
+
+                                            <small class="text-muted d-block"
+                                                   th:text="${k.barang.satuan}">
+                                            </small>
+
+                                        </td>
+
+                                        <td>
+                                            <strong th:text="${k.jumlahDiminta}"></strong>
+                                        </td>
+
+                                        <td>
+
+                                            <input type="number"
+                                                   name="jumlahDisetujui"
+                                                   class="form-control form-control-sm"
+                                                   min="0"
+                                                   th:max="${k.jumlahDiminta}"
+                                                   th:value="${k.jumlahDisetujui}"
+                                                   required>
+
+                                        </td>
+
+                                        <td>
+
+                                            <select name="status"
+                                                    class="form-select form-select-sm">
+
+                                                <option value="menunggu"
+                                                        th:selected="${k.status == 'menunggu'}">
+                                                    Menunggu
+                                                </option>
+
+                                                <option value="disetujui"
+                                                        th:selected="${k.status == 'disetujui'}">
+                                                    Disetujui
+                                                </option>
+
+                                                <option value="ditolak"
+                                                        th:selected="${k.status == 'ditolak'}">
+                                                    Ditolak
+                                                </option>
+
+                                            </select>
+
+                                        </td>
+
+                                        <td>
+
+                                            <input type="text"
+                                                   name="catatan"
+                                                   class="form-control form-control-sm"
+                                                   placeholder="Masukkan catatan"
+                                                   th:value="${k.catatan}">
+
+                                        </td>
+
+                                        <td>
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-success">
+
+                                                <i class="bi bi-check-circle"></i>
+                                                Simpan
+
+                                            </button>
+
+                                        </td>
+
+                                    </form>
+
+                                </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FEEDBACK ADMIN UNTUK PETUGAS -->
+            <section class="card p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <h5 class="mb-1">Feedback untuk Petugas</h5>
+                        <p class="text-muted small mb-0">Laporan: <strong th:text="${l.judul}"></strong></p>
+                    </div>
+                    <span class="badge text-bg-light" th:text="${#lists.size(feedback)} + ' feedback'"></span>
+                </div>
+
+                <form method="post" class="mb-3"
+                      th:action="@{/admin/laporan/{id}/feedback(id=${l.id})}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <label class="form-label">Pesan untuk petugas</label>
+                    <textarea name="isi" class="form-control mb-2" rows="2"
+                              placeholder="Contoh: Mohon lengkapi foto kondisi lokasi dan rincian kebutuhan bantuan..."
+                              maxlength="2000" required></textarea>
+                    <button type="submit" class="btn btn-sm btn-dark">
+                        <i class="bi bi-send me-1"></i> Kirim Feedback
+                    </button>
+                </form>
+
+                <div th:if="${#lists.isEmpty(feedback)}" class="text-muted small">
+                    Belum ada feedback untuk laporan ini.
+                </div>
+                <div th:each="f : ${feedback}" class="border rounded-3 p-3 mb-2">
+                    <div class="d-flex justify-content-between gap-2">
+                        <strong th:text="${f.admin != null ? f.admin.nama : 'Admin'}"></strong>
+                        <small class="text-muted" th:text="${f.createdAt != null ? #temporals.format(f.createdAt, 'dd-MM-yyyy HH:mm') : '-'}"></small>
+                    </div>
+                    <p class="mb-0 mt-1" style="white-space: pre-line" th:text="${f.isi}"></p>
+                </div>
+            </section>
+
+            <!-- VERIFIKASI LAPORAN -->
+            <section class="card p-3 mb-3">
+                <h5 class="mb-3">Verifikasi Laporan</h5>
+                <form method="post" class="d-flex gap-2 flex-wrap"
+                      th:action="@{/admin/laporan/{id}/status(id=${l.id})}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <select name="status" class="form-select" style="max-width:260px">
+                        <option value="diajukan" th:selected="${l.status == 'diajukan'}">Diajukan</option>
+                        <option value="diverifikasi" th:selected="${l.status == 'diverifikasi'}">Diverifikasi</option>
+                        <option value="ditolak" th:selected="${l.status == 'ditolak'}">Ditolak</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Simpan Verifikasi</button>
+                </form>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/base :: scripts}"></th:block>
+</body>
+</html>

@@ -4,16 +4,20 @@ package com.example.rewang.controller;
 import com.example.rewang.entity.Barang;
 import com.example.rewang.entity.Bencana;
 import com.example.rewang.entity.Dokumentasi;
+import com.example.rewang.entity.Feedback;
+import com.example.rewang.entity.User;
 import com.example.rewang.entity.KebutuhanBantuan;
 import com.example.rewang.entity.Laporan;
 
 import com.example.rewang.repository.BarangRepository;
 import com.example.rewang.repository.BencanaRepository;
 import com.example.rewang.repository.DokumentasiRepository;
+import com.example.rewang.repository.FeedbackRepository;
 import com.example.rewang.repository.KebutuhanBantuanRepository;
 import com.example.rewang.repository.LaporanRepository;
 
 import com.example.rewang.service.DokumentasiStorageService;
+import com.example.rewang.service.CurrentUserService;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -43,6 +48,8 @@ public class AdminDataController {
     private final LaporanRepository laporanRepo;
     private final DokumentasiRepository dokumentasiRepo;
     private final KebutuhanBantuanRepository kebutuhanRepo;
+    private final FeedbackRepository feedbackRepo;
+    private final CurrentUserService currentUserService;
     private final DokumentasiStorageService dokumentasiStorageService;
     private final Path uploadRoot;
 
@@ -52,6 +59,8 @@ public class AdminDataController {
             LaporanRepository laporanRepo,
             DokumentasiRepository dokumentasiRepo,
             KebutuhanBantuanRepository kebutuhanRepo,
+            FeedbackRepository feedbackRepo,
+            CurrentUserService currentUserService,
             DokumentasiStorageService dokumentasiStorageService,
             @Value("${rewang.upload-dir:uploads}") String uploadDir) {
 
@@ -60,6 +69,8 @@ public class AdminDataController {
         this.laporanRepo = laporanRepo;
         this.dokumentasiRepo = dokumentasiRepo;
         this.kebutuhanRepo = kebutuhanRepo;
+        this.feedbackRepo = feedbackRepo;
+        this.currentUserService = currentUserService;
         this.dokumentasiStorageService = dokumentasiStorageService;
         this.uploadRoot = Paths.get(uploadDir).toAbsolutePath().normalize();
     }
@@ -344,6 +355,8 @@ public class AdminDataController {
         Map<Integer, List<KebutuhanBantuan>> kebutuhanMap =
                 new LinkedHashMap<>();
 
+        Map<Integer, List<Feedback>> feedbackMap = new LinkedHashMap<>();
+
         for (Laporan laporan : laporanList) {
 
             dokumentasiMap.put(
@@ -359,9 +372,23 @@ public class AdminDataController {
                             laporan.getId()
                     )
             );
+
+            feedbackMap.put(laporan.getId(),
+                    feedbackRepo.findByLaporanIdOrderByCreatedAtDesc(laporan.getId()));
         }
 
         model.addAttribute("items", laporanList);
+
+        // Tabel verifikasi di atas: hanya laporan yang belum diverifikasi.
+        // Laporan yang sudah diverifikasi tampil di Data Kejadian Bencana.
+        model.addAttribute("pendingItems",
+                laporanList.stream()
+                        .filter(l -> !"diverifikasi".equals(l.getStatus()))
+                        .collect(java.util.stream.Collectors.toList()));
+        model.addAttribute("verifiedItems",
+                laporanList.stream()
+                        .filter(l -> "diverifikasi".equals(l.getStatus()))
+                        .collect(java.util.stream.Collectors.toList()));
 
         model.addAttribute(
                 "dokumentasiMap",
@@ -372,6 +399,7 @@ public class AdminDataController {
                 "kebutuhanMap",
                 kebutuhanMap
         );
+        model.addAttribute("feedbackMap", feedbackMap);
 
         model.addAttribute(
                 "bencanaItems",
@@ -379,6 +407,32 @@ public class AdminDataController {
         );
 
         return "admin/laporan";
+    }
+
+    // =====================================================
+    // DETAIL LAPORAN (deskripsi, dokumentasi, kebutuhan, feedback, verifikasi)
+    // =====================================================
+
+    @GetMapping("/laporan/{id}")
+    public String detailLaporan(@PathVariable Integer id,
+                                Model model,
+                                RedirectAttributes ra) {
+
+        Laporan laporan = laporanRepo.findById(id).orElse(null);
+
+        if (laporan == null) {
+            ra.addFlashAttribute("error", "Laporan tidak ditemukan.");
+            return "redirect:/admin/laporan";
+        }
+
+        model.addAttribute("l", laporan);
+        model.addAttribute("dokumentasi",
+                dokumentasiRepo.findByLaporanIdOrderByCreatedAtDesc(id));
+        model.addAttribute("kebutuhan", kebutuhanRepo.findByLaporanId(id));
+        model.addAttribute("feedback",
+                feedbackRepo.findByLaporanIdOrderByCreatedAtDesc(id));
+
+        return "admin/laporan-detail";
     }
 
     // =====================================================
@@ -429,6 +483,39 @@ public class AdminDataController {
         );
 
         return "redirect:/admin/laporan";
+    }
+
+    // =====================================================
+    // FEEDBACK ADMIN UNTUK PETUGAS
+    // =====================================================
+
+    @PostMapping("/laporan/{id}/feedback")
+    public String kirimFeedback(
+            Authentication authentication,
+            @PathVariable Integer id,
+            @RequestParam String isi,
+            RedirectAttributes ra) {
+
+        Laporan laporan = laporanRepo.findById(id).orElse(null);
+        if (laporan == null) {
+            ra.addFlashAttribute("error", "Laporan tidak ditemukan.");
+            return "redirect:/admin/laporan/" + id;
+        }
+        if (isi == null || isi.isBlank()) {
+            ra.addFlashAttribute("error", "Feedback tidak boleh kosong.");
+            return "redirect:/admin/laporan/" + id;
+        }
+
+        User admin = currentUserService.requireUser(authentication);
+        Feedback feedback = new Feedback();
+        feedback.setLaporan(laporan);
+        feedback.setAdmin(admin);
+        feedback.setIsi(isi.trim());
+        feedback.setCreatedAt(LocalDateTime.now());
+        feedbackRepo.save(feedback);
+
+        ra.addFlashAttribute("sukses", "Feedback berhasil dikirim kepada petugas.");
+        return "redirect:/admin/laporan/" + id;
     }
 
     // =====================================================
@@ -499,7 +586,7 @@ public class AdminDataController {
                     "Permintaan kebutuhan barang tidak ditemukan."
             );
 
-            return "redirect:/admin/laporan";
+            return "redirect:/admin/laporan/" + laporanId;
         }
 
         if (!List.of(
@@ -513,7 +600,7 @@ public class AdminDataController {
                     "Status verifikasi tidak valid."
             );
 
-            return "redirect:/admin/laporan";
+            return "redirect:/admin/laporan/" + laporanId;
         }
 
         if (jumlahDisetujui == null
@@ -525,7 +612,7 @@ public class AdminDataController {
                     "Jumlah barang yang disetujui tidak valid."
             );
 
-            return "redirect:/admin/laporan";
+            return "redirect:/admin/laporan/" + laporanId;
         }
 
         if ("disetujui".equals(status) && jumlahDisetujui == 0) {
@@ -535,7 +622,7 @@ public class AdminDataController {
                     "Jumlah barang yang disetujui harus lebih dari 0."
             );
 
-            return "redirect:/admin/laporan";
+            return "redirect:/admin/laporan/" + laporanId;
         }
 
         if ("ditolak".equals(status)) {
@@ -553,6 +640,6 @@ public class AdminDataController {
                 "Verifikasi kebutuhan barang berhasil disimpan."
         );
 
-        return "redirect:/admin/laporan";
+        return "redirect:/admin/laporan/" + laporanId;
     }
 }

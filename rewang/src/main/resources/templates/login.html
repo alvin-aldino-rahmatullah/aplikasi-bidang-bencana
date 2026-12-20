@@ -5,30 +5,56 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - REWANG</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link th:href="@{/css/layout.css}" rel="stylesheet">
+    <style>
+        body{background:#ECEFF4}
+        .login{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+        .lf{background:#121316;color:#fff;padding:64px 76px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+        .lf .brand{color:#fff}
+        .pill{display:inline-block;background:#D9FF3F;color:#121316;font-weight:700;font-size:12px;padding:6px 13px;border-radius:99px}
+        .lf h1{font-size:clamp(32px,4.2vw,54px);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:22px 0 18px;max-width:11em}
+        .lf p{color:#94A3B8;line-height:1.55;max-width:30em;margin:0}
+        .lf small{color:#94A3B8;font-size:12px}
+        .lr{display:grid;place-items:center;padding:24px}
+        .lcard{background:#fff;border-radius:28px;padding:42px;width:min(420px,100%)}
+        .lcard h2{font-size:22px;font-weight:800;margin-bottom:10px}
+        .lcard .btn{width:100%;margin-top:8px;padding:.8rem}
+        @media(max-width:900px){.login{grid-template-columns:1fr}.lf{padding:32px 28px}}
+    </style>
 </head>
-<body class="bg-light">
-<div class="container" style="max-width: 420px; margin-top: 12vh;">
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-            <h4 class="mb-1">REWANG</h4>
-            <p class="text-muted">Silakan login</p>
+<body>
+<div class="login">
+    <section class="lf">
+        <a class="brand" href="#"><span class="mark"><i></i></span>REWANG</a>
+        <div>
+            <span class="pill">BANTUAN BENCANA ALAM</span>
+            <h1>Kelola laporan dan bantuan bencana dalam satu tempat.</h1>
+            <p>Sistem operasional untuk Admin dan Petugas memantau laporan bencana, stok logistik, dokumentasi, dan feedback.</p>
+        </div>
+        <small>Relawan Evakuasi Wilayah Aman Nusantara Gotong-royong</small>
+    </section>
+    <section class="lr">
+        <div class="lcard">
+            <h2>Masuk ke REWANG</h2>
+            <p class="text-muted">Gunakan email dan password akun Anda.</p>
 
-            <div th:if="${param.error}" class="alert alert-danger">Email atau password salah.</div>
-            <div th:if="${param.logout}" class="alert alert-success">Anda sudah logout.</div>
+            <div th:if="${param.error}" class="alert alert-danger" role="alert">Email atau password salah.</div>
+            <div th:if="${param.logout}" class="alert alert-success" role="status">Anda sudah logout.</div>
 
             <form th:action="@{/login}" method="post">
                 <div class="mb-3">
-                    <label class="form-label">Email</label>
-                    <input type="email" name="email" class="form-control" required>
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="admin@gmail.com" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Password</label>
-                    <input type="password" name="password" class="form-control" required>
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
                 </div>
-                <button type="submit" class="btn btn-primary w-100">Login</button>
+                <button type="submit" class="btn btn-primary">Masuk</button>
             </form>
         </div>
-    </div>
+    </section>
 </div>
 </body>
 </html>
