@@ -80,7 +80,7 @@ class LaporanPetugasControllerTest {
                 });
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, null, dokRepo, null, null);
+                currentUserService, laporanRepo, null, null, null, dokRepo, null, null);
 
         Model model = new ConcurrentModel();
         String view = controller.daftar(auth, null, model);
@@ -114,7 +114,7 @@ class LaporanPetugasControllerTest {
                 (proxy, method, args) -> 0L);
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, null, dokRepo, null, null);
+                currentUserService, laporanRepo, null, null, null, dokRepo, null, null);
 
         Model model = new ConcurrentModel();
         String view = controller.daftar(auth, "diajukan", model);
@@ -140,7 +140,7 @@ class LaporanPetugasControllerTest {
                 });
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, null, bencanaRepo, null, null, null);
+                currentUserService, null, bencanaRepo, null, null, null, null, null);
 
         Model model = new ConcurrentModel();
         String view = controller.buatForm(model);
@@ -179,7 +179,7 @@ class LaporanPetugasControllerTest {
                 });
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, bencanaRepo, null, null, null);
+                currentUserService, laporanRepo, bencanaRepo, null, null, null, null, null);
 
         RedirectAttributes ra = new RedirectAttributesModelMap();
         String redirect = controller.simpan(
@@ -191,6 +191,7 @@ class LaporanPetugasControllerTest {
                 "2026-12-20T14:00",
                 "Deskripsi kejadian banjir",
                 "draft",
+                List.of(), List.of(), List.of(), List.of(),
                 ra);
 
         assertEquals("redirect:/petugas/laporan/101", redirect);
@@ -229,7 +230,7 @@ class LaporanPetugasControllerTest {
                 });
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, bencanaRepo, null, null, null);
+                currentUserService, laporanRepo, bencanaRepo, null, null, null, null, null);
 
         RedirectAttributes ra = new RedirectAttributesModelMap();
         String redirect = controller.simpan(
@@ -241,6 +242,7 @@ class LaporanPetugasControllerTest {
                 "2026-12-20T14:00",
                 "Deskripsi kejadian",
                 "ajukan",
+                List.of(), List.of(), List.of(), List.of(),
                 ra);
 
         assertEquals("redirect:/petugas/laporan/102", redirect);
@@ -251,10 +253,10 @@ class LaporanPetugasControllerTest {
     @Test
     void simpanLaporanValidasiGagal() {
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, null, null, null, null, null);
+                currentUserService, null, null, null, null, null, null, null);
 
         RedirectAttributes ra = new RedirectAttributesModelMap();
-        String redirect = controller.simpan(auth, null, "", "", "", "", "", "draft", ra);
+        String redirect = controller.simpan(auth, null, "", "", "", "", "", "draft", List.of(), List.of(), List.of(), List.of(), ra);
 
         assertEquals("redirect:/petugas/laporan/buat", redirect);
         assertTrue(ra.getFlashAttributes().containsKey("error"));
@@ -291,7 +293,7 @@ class LaporanPetugasControllerTest {
                 (proxy, method, args) -> List.of(fb));
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, null, dokRepo, feedbackRepo, null);
+                currentUserService, laporanRepo, null, null, null, dokRepo, feedbackRepo, null);
 
         Model model = new ConcurrentModel();
         RedirectAttributes ra = new RedirectAttributesModelMap();
@@ -311,7 +313,7 @@ class LaporanPetugasControllerTest {
                 (proxy, method, args) -> Optional.empty());
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, null, null, null, null);
+                currentUserService, laporanRepo, null, null, null, null, null, null);
 
         Model model = new ConcurrentModel();
         RedirectAttributes ra = new RedirectAttributesModelMap();
@@ -339,7 +341,7 @@ class LaporanPetugasControllerTest {
                 (proxy, method, args) -> List.of(bencana));
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, bencanaRepo, null, null, null);
+                currentUserService, laporanRepo, bencanaRepo, null, null, null, null, null);
 
         Model model = new ConcurrentModel();
         RedirectAttributes ra = new RedirectAttributesModelMap();
@@ -361,7 +363,7 @@ class LaporanPetugasControllerTest {
                 (proxy, method, args) -> Optional.of(lap));
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, null, null, null, null);
+                currentUserService, laporanRepo, null, null, null, null, null, null);
 
         Model model = new ConcurrentModel();
         RedirectAttributes ra = new RedirectAttributesModelMap();
@@ -391,7 +393,7 @@ class LaporanPetugasControllerTest {
                 });
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, null, null, null, null);
+                currentUserService, laporanRepo, null, null, null, null, null, null);
 
         RedirectAttributes ra = new RedirectAttributesModelMap();
         String redirect = controller.ajukan(auth, 10, ra);
@@ -430,7 +432,7 @@ class LaporanPetugasControllerTest {
         };
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, null, null, null, storageService);
+                currentUserService, laporanRepo, null, null, null, null, null, storageService);
 
         RedirectAttributes ra = new RedirectAttributesModelMap();
         String redirect = controller.hapus(auth, 10, ra);
@@ -452,7 +454,7 @@ class LaporanPetugasControllerTest {
                 (proxy, method, args) -> Optional.of(lap));
 
         LaporanPetugasController controller = new LaporanPetugasController(
-                currentUserService, laporanRepo, null, null, null, null);
+                currentUserService, laporanRepo, null, null, null, null, null, null);
 
         RedirectAttributes ra = new RedirectAttributesModelMap();
         String redirect = controller.hapus(auth, 10, ra);
