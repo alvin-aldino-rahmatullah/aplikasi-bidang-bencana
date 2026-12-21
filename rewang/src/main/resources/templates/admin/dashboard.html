@@ -63,53 +63,6 @@
                 </div>
             </div>
 
-            <div class="row g-3 mb-3">
-                <div class="col-lg-8">
-                    <div class="card h-100"><div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <div>
-                                <strong>Statistik bantuan</strong>
-                                <div class="small text-muted">Penyaluran dan permintaan bantuan per pekan</div>
-                            </div>
-                            <select id="rentang" class="form-select form-select-sm w-auto" aria-label="Rentang waktu">
-                                <option value="30">30 hari</option>
-                                <option value="90" selected>90 hari</option>
-                                <option value="180">6 bulan</option>
-                            </select>
-                        </div>
-                        <div class="small text-muted mb-1">
-                            <span class="me-3"><i class="dash-dot a"></i>Bantuan disalurkan</span>
-                            <span><i class="dash-dot b"></i>Permintaan bantuan</span>
-                        </div>
-                        <div class="dash-chart">
-                            <canvas id="cBantuan" th:data-api="@{/api/statistik}"></canvas>
-                            <div class="dash-empty" id="kosong" hidden>Belum ada data pada rentang ini.</div>
-                        </div>
-                    </div></div>
-                </div>
-
-                <div class="col-lg-4">
-                    <div class="card h-100"><div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <div>
-                                <strong>Sebaran bencana</strong>
-                                <div class="small text-muted"><span th:text="${d.kejadian()}">20</span> kejadian tercatat</div>
-                            </div>
-                            <a th:href="@{/admin/laporan}" class="small text-decoration-none">Lihat semua &rarr;</a>
-                        </div>
-                        <div class="dash-map" id="peta"></div>
-                        <ul id="sebaran-data" hidden>
-                            <li th:each="s : ${d.sebaran()}" th:attr="data-lokasi=${s.lokasi()},data-jumlah=${s.jumlah()}"></li>
-                        </ul>
-                        <div class="small text-muted mt-2" th:if="${!#lists.isEmpty(d.sebaran())}">
-                            <i class="dash-dot a"></i>
-                            <span th:text="${d.sebaran().get(0).lokasi()}">Jawa Barat</span> &middot;
-                            <span th:text="${d.sebaran().get(0).jumlah()}">12</span> kejadian
-                        </div>
-                    </div></div>
-                </div>
-            </div>
-
             <div class="row g-3">
                 <div class="col-lg-8">
                     <div class="card h-100">
@@ -177,7 +130,5 @@
 </div>
 
 <th:block th:replace="~{fragments/base :: scripts}"></th:block>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script th:src="@{/js/dashboard.js}"></script>
 </body>
 </html>
