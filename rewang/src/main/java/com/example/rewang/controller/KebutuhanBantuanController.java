@@ -1,3 +1,4 @@
+
 package com.example.rewang.controller;
 
 import com.example.rewang.entity.Barang;
@@ -8,9 +9,12 @@ import com.example.rewang.repository.BarangRepository;
 import com.example.rewang.repository.KebutuhanBantuanRepository;
 import com.example.rewang.repository.LaporanRepository;
 import com.example.rewang.service.CurrentUserService;
+
 import java.util.List;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,11 +40,16 @@ public class KebutuhanBantuanController {
             LaporanRepository laporanRepository,
             BarangRepository barangRepository,
             KebutuhanBantuanRepository kebutuhanBantuanRepository) {
+
         this.currentUserService = currentUserService;
         this.laporanRepository = laporanRepository;
         this.barangRepository = barangRepository;
         this.kebutuhanBantuanRepository = kebutuhanBantuanRepository;
     }
+
+    // =====================================================
+    // MENAMPILKAN DAFTAR KEBUTUHAN BANTUAN
+    // =====================================================
 
     @GetMapping
     public String daftar(
@@ -51,50 +60,80 @@ public class KebutuhanBantuanController {
 
         User user = currentUserService.requireUser(authentication);
 
-        // Semua laporan milik petugas
-        List<Laporan> semuaLaporanUser = laporanRepository.findByUserIdOrderByUpdatedAtDesc(user.getId());
+        // Mengambil seluruh laporan milik petugas
+        List<Laporan> semuaLaporanUser =
+                laporanRepository.findByUserIdOrderByUpdatedAtDesc(
+                        user.getId()
+                );
 
-        // Laporan yang boleh diberi kebutuhan (draft atau diajukan/terkirim)
+        // Laporan yang masih dapat ditambahkan kebutuhan
         List<Laporan> laporanBisaDiubah = semuaLaporanUser.stream()
                 .filter(l -> l.isDraft()
                         || Laporan.STATUS_TERKIRIM.equalsIgnoreCase(l.getStatus())
                         || "diajukan".equalsIgnoreCase(l.getStatus()))
                 .toList();
 
-        // Daftar barang untuk dropdown
+        // Mengambil seluruh barang untuk dropdown
         List<Barang> barangList = barangRepository.findAll();
 
-        // Semua kebutuhan milik petugas (filter berdasarkan laporan milik user)
+        // Mengambil kebutuhan dari laporan milik petugas
         List<KebutuhanBantuan> semuaKebutuhan = semuaLaporanUser.stream()
-                .flatMap(l -> kebutuhanBantuanRepository.findByLaporanId(l.getId()).stream())
+                .flatMap(l ->
+                        kebutuhanBantuanRepository
+                                .findByLaporanId(l.getId())
+                                .stream()
+                )
                 .toList();
 
+        // Menghitung statistik kebutuhan
         long totalSemua = semuaKebutuhan.size();
-        long totalMenunggu = semuaKebutuhan.stream().filter(k -> "menunggu".equalsIgnoreCase(k.getStatus())).count();
-        long totalDisetujui = semuaKebutuhan.stream().filter(k -> "disetujui".equalsIgnoreCase(k.getStatus())).count();
-        long totalDitolak = semuaKebutuhan.stream().filter(k -> "ditolak".equalsIgnoreCase(k.getStatus())).count();
 
-        String selectedStatus = (status == null) ? "" : status.trim().toLowerCase();
+        long totalMenunggu = semuaKebutuhan.stream()
+                .filter(k -> "menunggu".equalsIgnoreCase(k.getStatus()))
+                .count();
 
+        long totalDisetujui = semuaKebutuhan.stream()
+                .filter(k -> "disetujui".equalsIgnoreCase(k.getStatus()))
+                .count();
+
+        long totalDitolak = semuaKebutuhan.stream()
+                .filter(k -> "ditolak".equalsIgnoreCase(k.getStatus()))
+                .count();
+
+        String selectedStatus = status == null
+                ? ""
+                : status.trim().toLowerCase();
+
+        // Filter berdasarkan laporan dan status
         List<KebutuhanBantuan> kebutuhanList = semuaKebutuhan.stream()
-                .filter(k -> laporanId == null || (k.getLaporan() != null && laporanId.equals(k.getLaporan().getId())))
-                .filter(k -> selectedStatus.isEmpty() || selectedStatus.equalsIgnoreCase(k.getStatus()))
+                .filter(k -> laporanId == null
+                        || (k.getLaporan() != null
+                        && laporanId.equals(k.getLaporan().getId())))
+                .filter(k -> selectedStatus.isEmpty()
+                        || selectedStatus.equalsIgnoreCase(k.getStatus()))
                 .toList();
 
         model.addAttribute("totalSemua", totalSemua);
         model.addAttribute("totalMenunggu", totalMenunggu);
         model.addAttribute("totalDisetujui", totalDisetujui);
         model.addAttribute("totalDitolak", totalDitolak);
+
         model.addAttribute("laporanList", laporanBisaDiubah);
         model.addAttribute("barangList", barangList);
         model.addAttribute("kebutuhanList", kebutuhanList);
+
         model.addAttribute("selectedStatus", selectedStatus);
         model.addAttribute("selectedLaporanId", laporanId);
 
         return "petugas/kebutuhan/daftar";
     }
 
+    // =====================================================
+    // MENAMBAHKAN KEBUTUHAN BANTUAN
+    // =====================================================
+
     @PostMapping
+    @Transactional
     public String tambah(
             Authentication authentication,
             @RequestParam(required = false) Integer laporanId,
@@ -105,58 +144,181 @@ public class KebutuhanBantuanController {
 
         User user = currentUserService.requireUser(authentication);
 
+        // Validasi laporan dan barang
         if (laporanId == null || barangId == null) {
-            redirectAttributes.addFlashAttribute("error", "Laporan dan barang wajib dipilih.");
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Laporan dan barang wajib dipilih."
+            );
+
             return "redirect:/petugas/kebutuhan";
         }
 
+        // Validasi jumlah
         String galatJumlah = validasiJumlah(jumlah);
+
         if (galatJumlah != null) {
             redirectAttributes.addFlashAttribute("error", galatJumlah);
+
             return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
         }
 
+        // Validasi catatan
         String galatCatatan = validasiCatatan(catatan);
+
         if (galatCatatan != null) {
             redirectAttributes.addFlashAttribute("error", galatCatatan);
+
             return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
         }
 
-        Laporan laporan = laporanRepository.findByIdAndUserId(laporanId, user.getId()).orElse(null);
+        // Memastikan laporan milik petugas yang sedang login
+        Laporan laporan = laporanRepository
+                .findByIdAndUserId(laporanId, user.getId())
+                .orElse(null);
+
         if (laporan == null) {
-            redirectAttributes.addFlashAttribute("error", "Laporan tidak ditemukan atau bukan milik Anda.");
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Laporan tidak ditemukan atau bukan milik Anda."
+            );
+
             return "redirect:/petugas/kebutuhan";
         }
 
+        // Memastikan laporan masih dapat diubah
         boolean bisaDiubah = laporan.isDraft()
                 || Laporan.STATUS_TERKIRIM.equalsIgnoreCase(laporan.getStatus())
                 || "diajukan".equalsIgnoreCase(laporan.getStatus());
+
         if (!bisaDiubah) {
-            redirectAttributes.addFlashAttribute("error", "Kebutuhan hanya dapat ditambahkan pada laporan draft atau diajukan.");
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Kebutuhan hanya dapat ditambahkan pada laporan draft atau diajukan."
+            );
+
             return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
         }
 
-        Barang barang = barangRepository.findById(barangId).orElse(null);
+        // Memastikan barang tersedia
+        Barang barang = barangRepository
+                .findById(barangId)
+                .orElse(null);
+
         if (barang == null) {
-            redirectAttributes.addFlashAttribute("error", "Data barang tidak ditemukan.");
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Data barang tidak ditemukan."
+            );
+
             return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
         }
 
-        KebutuhanBantuan kebutuhan = new KebutuhanBantuan();
-        kebutuhan.setLaporan(laporan);
-        kebutuhan.setBarang(barang);
-        kebutuhan.setJumlahDiminta(jumlah);
-        kebutuhan.setJumlahDisetujui(0);
-        kebutuhan.setStatus("menunggu");
-        kebutuhan.setCatatan(catatan == null || catatan.isBlank() ? null : catatan.trim());
+        // Mencari apakah barang sudah ada pada laporan yang sama
+        KebutuhanBantuan kebutuhan = kebutuhanBantuanRepository
+                .findByLaporan_IdAndBarang_Id(laporanId, barangId)
+                .orElse(null);
 
+        if (kebutuhan != null) {
+
+            // Barang yang sudah diproses admin tidak boleh ditambahkan ulang
+            if (!"menunggu".equalsIgnoreCase(kebutuhan.getStatus())) {
+
+                redirectAttributes.addFlashAttribute(
+                        "error",
+                        "Barang ini sudah diproses Admin dan tidak dapat ditambahkan kembali."
+                );
+
+                return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
+            }
+
+            // Menggabungkan jumlah lama dan jumlah baru
+            int jumlahLama = kebutuhan.getJumlahDiminta();
+            int jumlahBaru = jumlahLama + jumlah;
+
+            // Validasi total jumlah
+            if (jumlahBaru > JUMLAH_MAKS) {
+
+                redirectAttributes.addFlashAttribute(
+                        "error",
+                        "Total jumlah barang melebihi batas maksimal "
+                                + JUMLAH_MAKS + ". Jumlah saat ini: "
+                                + jumlahLama + "."
+                );
+
+                return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
+            }
+
+            // Menggabungkan catatan jika catatan baru diisi
+            String catatanBaru = catatan == null
+                    ? ""
+                    : catatan.trim();
+
+            if (!catatanBaru.isEmpty()) {
+
+                String catatanLama = kebutuhan.getCatatan();
+
+                String gabunganCatatan =
+                        (catatanLama == null || catatanLama.isBlank())
+                                ? catatanBaru
+                                : catatanLama + "\n" + catatanBaru;
+
+                if (gabunganCatatan.length() > CATATAN_MAKS) {
+                    redirectAttributes.addFlashAttribute(
+                            "error",
+                            "Gabungan catatan tidak boleh lebih dari "
+                                    + CATATAN_MAKS + " karakter."
+                    );
+
+                    return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
+                }
+
+                kebutuhan.setCatatan(gabunganCatatan);
+            }
+
+            kebutuhan.setJumlahDiminta(jumlahBaru);
+
+            redirectAttributes.addFlashAttribute(
+                    "sukses",
+                    "Barang sudah tersedia. Jumlah berhasil digabungkan dari "
+                            + jumlahLama + " menjadi " + jumlahBaru + "."
+            );
+
+        } else {
+
+            // Jika barang belum ada, buat data kebutuhan baru
+            kebutuhan = new KebutuhanBantuan();
+
+            kebutuhan.setLaporan(laporan);
+            kebutuhan.setBarang(barang);
+            kebutuhan.setJumlahDiminta(jumlah);
+            kebutuhan.setJumlahDisetujui(0);
+            kebutuhan.setStatus("menunggu");
+
+            kebutuhan.setCatatan(
+                    catatan == null || catatan.isBlank()
+                            ? null
+                            : catatan.trim()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "sukses",
+                    "Kebutuhan bantuan berhasil ditambahkan."
+            );
+        }
+
+        // Simpan data kebutuhan
         kebutuhanBantuanRepository.save(kebutuhan);
 
-        redirectAttributes.addFlashAttribute("sukses", "Kebutuhan bantuan berhasil ditambahkan.");
         return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
     }
 
+    // =====================================================
+    // MENGUBAH KEBUTUHAN BANTUAN
+    // =====================================================
+
     @PostMapping("/{id}/edit")
+    @Transactional
     public String edit(
             Authentication authentication,
             @PathVariable Integer id,
@@ -166,39 +328,76 @@ public class KebutuhanBantuanController {
 
         User user = currentUserService.requireUser(authentication);
 
-        KebutuhanBantuan kebutuhan = kebutuhanBantuanRepository.findById(id).orElse(null);
-        if (kebutuhan == null || kebutuhan.getLaporan() == null
-                || !user.getId().equals(kebutuhan.getLaporan().getUser().getId())) {
-            redirectAttributes.addFlashAttribute("error", "Data kebutuhan tidak ditemukan atau bukan milik Anda.");
+        KebutuhanBantuan kebutuhan = kebutuhanBantuanRepository
+                .findById(id)
+                .orElse(null);
+
+        if (kebutuhan == null
+                || kebutuhan.getLaporan() == null
+                || kebutuhan.getLaporan().getUser() == null
+                || !user.getId().equals(
+                        kebutuhan.getLaporan().getUser().getId())) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Data kebutuhan tidak ditemukan atau bukan milik Anda."
+            );
+
             return "redirect:/petugas/kebutuhan";
         }
 
+        Integer laporanId = kebutuhan.getLaporan().getId();
+
         if (!"menunggu".equalsIgnoreCase(kebutuhan.getStatus())) {
-            redirectAttributes.addFlashAttribute("error", "Kebutuhan yang sudah diproses tidak dapat diubah.");
-            return "redirect:/petugas/kebutuhan?laporanId=" + kebutuhan.getLaporan().getId();
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Kebutuhan yang sudah diproses tidak dapat diubah."
+            );
+
+            return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
         }
 
         String galatJumlah = validasiJumlah(jumlah);
+
         if (galatJumlah != null) {
             redirectAttributes.addFlashAttribute("error", galatJumlah);
-            return "redirect:/petugas/kebutuhan?laporanId=" + kebutuhan.getLaporan().getId();
+
+            return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
         }
 
         String galatCatatan = validasiCatatan(catatan);
+
         if (galatCatatan != null) {
             redirectAttributes.addFlashAttribute("error", galatCatatan);
-            return "redirect:/petugas/kebutuhan?laporanId=" + kebutuhan.getLaporan().getId();
+
+            return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
         }
 
         kebutuhan.setJumlahDiminta(jumlah);
-        kebutuhan.setCatatan(catatan == null || catatan.isBlank() ? null : catatan.trim());
+
+        kebutuhan.setCatatan(
+                catatan == null || catatan.isBlank()
+                        ? null
+                        : catatan.trim()
+        );
+
         kebutuhanBantuanRepository.save(kebutuhan);
 
-        redirectAttributes.addFlashAttribute("sukses", "Kebutuhan bantuan berhasil diperbarui.");
-        return "redirect:/petugas/kebutuhan?laporanId=" + kebutuhan.getLaporan().getId();
+        redirectAttributes.addFlashAttribute(
+                "sukses",
+                "Kebutuhan bantuan berhasil diperbarui."
+        );
+
+        return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
     }
 
+    // =====================================================
+    // MENGHAPUS KEBUTUHAN BANTUAN
+    // =====================================================
+
     @PostMapping("/{id}/hapus")
+    @Transactional
     public String hapus(
             Authentication authentication,
             @PathVariable Integer id,
@@ -206,38 +405,76 @@ public class KebutuhanBantuanController {
 
         User user = currentUserService.requireUser(authentication);
 
-        KebutuhanBantuan kebutuhan = kebutuhanBantuanRepository.findById(id).orElse(null);
-        if (kebutuhan == null || kebutuhan.getLaporan() == null
-                || !user.getId().equals(kebutuhan.getLaporan().getUser().getId())) {
-            redirectAttributes.addFlashAttribute("error", "Data kebutuhan tidak ditemukan atau bukan milik Anda.");
+        KebutuhanBantuan kebutuhan = kebutuhanBantuanRepository
+                .findById(id)
+                .orElse(null);
+
+        if (kebutuhan == null
+                || kebutuhan.getLaporan() == null
+                || kebutuhan.getLaporan().getUser() == null
+                || !user.getId().equals(
+                        kebutuhan.getLaporan().getUser().getId())) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Data kebutuhan tidak ditemukan atau bukan milik Anda."
+            );
+
             return "redirect:/petugas/kebutuhan";
         }
 
         Integer laporanId = kebutuhan.getLaporan().getId();
+
         if (!"menunggu".equalsIgnoreCase(kebutuhan.getStatus())) {
-            redirectAttributes.addFlashAttribute("error", "Kebutuhan yang sudah diproses tidak dapat dihapus.");
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "Kebutuhan yang sudah diproses tidak dapat dihapus."
+            );
+
             return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
         }
 
         kebutuhanBantuanRepository.delete(kebutuhan);
-        redirectAttributes.addFlashAttribute("sukses", "Kebutuhan bantuan berhasil dihapus.");
+
+        redirectAttributes.addFlashAttribute(
+                "sukses",
+                "Kebutuhan bantuan berhasil dihapus."
+        );
+
         return "redirect:/petugas/kebutuhan?laporanId=" + laporanId;
     }
 
+    // =====================================================
+    // VALIDASI JUMLAH
+    // =====================================================
+
     public static String validasiJumlah(Integer jumlah) {
+
         if (jumlah == null || jumlah < 1) {
             return "Jumlah minimal 1.";
         }
+
         if (jumlah > JUMLAH_MAKS) {
             return "Jumlah melebihi batas.";
         }
+
         return null;
     }
 
+    // =====================================================
+    // VALIDASI CATATAN
+    // =====================================================
+
     public static String validasiCatatan(String catatan) {
-        if (catatan != null && catatan.trim().length() > CATATAN_MAKS) {
-            return "Catatan tidak boleh lebih dari " + CATATAN_MAKS + " karakter.";
+
+        if (catatan != null
+                && catatan.trim().length() > CATATAN_MAKS) {
+
+            return "Catatan tidak boleh lebih dari "
+                    + CATATAN_MAKS + " karakter.";
         }
+
         return null;
     }
 }
